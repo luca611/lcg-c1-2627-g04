@@ -6,7 +6,6 @@ import * as Porte from "../modules/porte.js";
 
 const NOME = "corridoioBN";
 
-const COLORE_SFONDO = 0xBEBEBE;
 const LARGHEZZA_MONDO = 12288;
 const ALTEZZA_MONDO = 4500;
 
@@ -46,10 +45,6 @@ function crea_porte(scene) {
     const porta3 = Porte.crea(scene, PORTA_3_X, PORTA_3_Y, PORTA_3_DESTINAZIONE);
     const porta4 = Porte.crea(scene, PORTA_4_X, PORTA_4_Y, PORTA_4_DESTINAZIONE);
     return [porta1, porta2, porta3, porta4];
-}
-
-function crea_sfondo(scene) {
-    scene.cameras.main.setBackgroundColor(COLORE_SFONDO);
 }
 
 function crea_piattaforme(scene) {
@@ -113,7 +108,6 @@ function preload(scene) {
 
 function create(scene) {
     imposta_mondo(scene);
-    crea_sfondo(scene);
     piattaforme = crea_piattaforme(scene);
 
     const porte = crea_porte(scene);

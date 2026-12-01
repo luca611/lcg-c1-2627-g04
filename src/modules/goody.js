@@ -79,7 +79,7 @@ export function anima(scene, player) {
         aggiorna_hitbox(player);
     }
 
-    let a_terra = PP.physics.is_on_ground(player);
+    let a_terra = sta_a_terra(player);
     let vx = PP.physics.get_velocity_x(player);
     let vy = PP.physics.get_velocity_y(player);
 
@@ -117,6 +117,9 @@ export function inizializza(scene, x, y, puo_saltare, direzione) {
     player.moltiplicatore_accelerazione = 1;
     player.salto_bloccato = false;
     player.lanciato_da_molla = false;
+
+    //parametro gestito da piattaforme.js: piattaforma inclinata a cui il giocatore e' agganciato (null = nessuna)
+    player.piattaforma_agganciata = null;
 
     imposta_fisica(scene, player);
     crea_animazioni(scene, player);
@@ -161,7 +164,7 @@ export function muovi(scene, player) {
     }
 
     let accelerazione = ACCELERAZIONE_ARIA;
-    if (PP.physics.is_on_ground(player)) {
+    if (sta_a_terra(player)) {
         accelerazione = ACCELERAZIONE_TERRA * player.moltiplicatore_accelerazione;
     }
 
@@ -176,7 +179,7 @@ export function muovi(scene, player) {
 export function salta(scene, player) {
     if (!player.puo_saltare || player.interagendo || player.salto_bloccato) return;
 
-    if (PP.interactive.kb.is_key_just_down(scene, TASTO_SALTO) && PP.physics.is_on_ground(player)) {
+    if (PP.interactive.kb.is_key_just_down(scene, TASTO_SALTO) && sta_a_terra(player)) {
         PP.physics.set_velocity_y(player, -FORZA_SALTO );
     }
 
@@ -189,7 +192,7 @@ export function salta(scene, player) {
 }
 
 export function aggiorna_fisica(scene, player) {
-    let a_terra = PP.physics.is_on_ground(player);
+    let a_terra = sta_a_terra(player);
     let velocita_x = PP.physics.get_velocity_x(player);
     let velocita_y = PP.physics.get_velocity_y(player);
 
@@ -225,7 +228,7 @@ export function metti_occhiali(scene, player, destinazione) {
 export function interagisci(scene, player, funzione) {
     if (player.interagendo) return false;
     if (!PP.interactive.kb.is_key_just_down(scene, TASTO_INTERAZIONE)) return false;
-    if (!PP.physics.is_on_ground(player)) return false;
+    if (!sta_a_terra(player)) return false;
 
     player.interagendo = true;
     player.funzione_dopo_interazione = funzione;
@@ -253,4 +256,8 @@ export function aggiorna(scene, player, destinazione) {
     Camera.gestisci_sbircio(scene);
     metti_occhiali(scene, player, destinazione);
     console.log("x: "+player.geometry.x+" y: "+player.geometry.y)
+}
+
+function sta_a_terra(player) {
+    return player.piattaforma_agganciata != null || PP.physics.is_on_ground(player);
 }

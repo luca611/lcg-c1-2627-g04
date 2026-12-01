@@ -7,7 +7,6 @@ const ALPHA_ATTRITO = 0;
 const ALTEZZA_ZONA_ATTRITO = 20;
 
 const SPESSORE = 12;
-const GRADINI_DEFAULT = 40;
 
 const FORZA_MOLLA_DEFAULT = 1650;
 const MOLLA_LARGHEZZA = 60;
@@ -19,13 +18,16 @@ const SCIVOLOSO_ACCELERAZIONE = 0.35;
 const APPICCICOSO_ATTRITO = 1;
 const APPICCICOSO_ACCELERAZIONE = 0.45;
 
+const LARGHEZZA_GIOCATORE = 70;
+const ALTEZZA_GIOCATORE = 340; 
+
 /*  
     OBBLIGATORI:
     x, y        centro della piattaforma
     lunghezza   larghezza della piattaforma in pixel    
     OPZIONALI:
     angolo      inclinazione
-    gradini     quanti step deve avere la piattaforma se inclinata
+    angolo      (inclinata) e' solo una retta senza hitbox: il giocatore si aggancia ad essa da sopra, ma la attraversa da sotto e di lato
     attrito     { tipo, da, a } appiccicoso o scivoloso e percentuale da a (0,1).  (sempre piatta e ferma: l'angolo viene ignorato)
     salto       { x, y, forza } 
     mobile      { da, a, velocita }  (sempre orizzontale/piatta: l'angolo viene ignorato)
@@ -35,7 +37,6 @@ export function crea_piattaforma(scena, opzioni) {
 
     let angolo = opzioni.angolo !== undefined ? opzioni.angolo : 0;
     if (opzioni.mobile || opzioni.attrito) angolo = 0;
-    let gradini = opzioni.gradini !== undefined ? opzioni.gradini : GRADINI_DEFAULT;
 
     let piattaforma = {
         x: opzioni.x,
@@ -46,7 +47,8 @@ export function crea_piattaforma(scena, opzioni) {
         mobile: opzioni.mobile,
         molla: null,
         zona_attrito: null,
-        immagine: null
+        immagine: null,
+        hitbox: []                  // vuoto per le piattaforme inclinate (sono solo una retta)
     };
 
     if (piattaforma.mobile) {
@@ -65,11 +67,9 @@ export function crea_piattaforma(scena, opzioni) {
     let fisica = PP.physics.type.STATIC;
     if (piattaforma.mobile) fisica = PP.physics.type.DYNAMIC;
 
-    // qui gestisco se è obliqua
+    // le piattaforme inclinate non hanno hitbox: sono solo una retta gestita da gestisci_aggancio_inclinate
     if (angolo === 0) {
         crea_hitbox_obliqua(scena, piattaforma, piattaforma.lunghezza, 1, 0, SPESSORE, fisica);
-    } else {
-        crea_hitbox_obliqua(scena, piattaforma, piattaforma.lunghezza, gradini, angolo, SPESSORE, fisica);
     }
 
     for (let hitbox of piattaforma.hitbox) {
@@ -151,7 +151,7 @@ function posiziona_immagine(piattaforma, immagine) {
     immagine.oggetto.geometry.y = piattaforma.y + immagine.offset_y;
 }
 
-// GENERAZIONE HITBOX OBLIQUE
+// GENERAZIONE HITBOX OBLIQUE --- non piu' in uso
 
 function crea_hitbox_obliqua(scena, oggetto, lunghezza, step, angolo_gradi, spessore, fisica = PP.physics.type.STATIC) {
     let x = oggetto.geometry.x;
@@ -298,6 +298,8 @@ export function aggiorna(scena, giocatore, piattaforme) {
         if (piattaforma.mobile) muovi_piattaforma(scena, piattaforma);
     }
 
+    gestisci_aggancio_inclinate(giocatore, piattaforme);
+
     if (!attrito || !PP.physics.is_on_ground(giocatore)) return;
 
     let superficie_scivolosa = attrito.tipo === "scivoloso";
@@ -306,6 +308,54 @@ export function aggiorna(scena, giocatore, piattaforme) {
     giocatore.moltiplicatore_accelerazione = superficie_scivolosa ? SCIVOLOSO_ACCELERAZIONE : APPICCICOSO_ACCELERAZIONE;
     giocatore.salto_bloccato = !superficie_scivolosa;
     giocatore.velocita_max = attrito.tipo=="appiccicoso"? 120 : null;
-    console.log("calcolato: "+attrito.tipo);console.log( superficie_scivolosa? null : 120)
 }
 
+// FUNZIONI PIATTAFORME INCLINATE
+function gestisci_aggancio_inclinate(giocatore, piattaforme) {
+    let attuale = giocatore.piattaforma_agganciata;
+
+    // - se era gia aggnciato a una retta e non ha saltao o comunqie non è uscito continua a seguirla e bon
+    if (attuale) {
+        if (!(PP.physics.get_velocity_y(giocatore) < -1) && y_appoggio(attuale, giocatore) !== null) {
+            segui_retta(giocatore, attuale);
+            return;
+        }
+        // (Altrimenti la stacca)
+        giocatore.piattaforma_agganciata = null;
+        PP.physics.set_allow_gravity(giocatore, true);
+    }
+
+    if (PP.physics.get_velocity_y(giocatore) < 0) return;
+    for (let piattaforma of piattaforme) {
+        if (!piattaforma.angolo) continue; 
+        
+        let appoggio = y_appoggio(piattaforma, giocatore);
+        if (appoggio === null) continue;
+
+
+        // questo segmentino delimita verticalmente la zona di aggancio, se tolgo il controllo dello "scarto" (non so bene come chiamarlo) mi tipperei da un obliqua all'altra
+        let scarto = giocatore.geometry.body_y + ALTEZZA_GIOCATORE - appoggio;   
+        if (scarto >= -1.5 && scarto <= 20) {
+            giocatore.piattaforma_agganciata = piattaforma;
+            PP.physics.set_allow_gravity(giocatore, false);
+            segui_retta(giocatore, piattaforma);
+            return;
+        }
+    }
+}
+
+function y_retta(piattaforma, x) { //dato un x della piattaforma a che y mi trovo
+    return piattaforma.y - (x - piattaforma.x) * Math.tan(piattaforma.angolo * Math.PI / 180);
+}
+
+function y_appoggio(piattaforma, giocatore) {
+    let sinistra = Math.max(giocatore.geometry.body_x, piattaforma.x - piattaforma.lunghezza / 2);
+    let destra = Math.min(giocatore.geometry.body_x + LARGHEZZA_GIOCATORE, piattaforma.x + piattaforma.lunghezza / 2);
+    if (sinistra >= destra) return null;
+    return Math.min(y_retta(piattaforma, sinistra), y_retta(piattaforma, destra));
+}
+
+function segui_retta(giocatore, piattaforma) {
+    giocatore.geometry.body_y = y_appoggio(piattaforma, giocatore) - ALTEZZA_GIOCATORE;
+    PP.physics.set_velocity_y(giocatore, 0);
+}

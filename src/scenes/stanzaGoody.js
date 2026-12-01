@@ -9,8 +9,8 @@ const ALTEZZA_SCHERMO = 720;
 
 const NOME = "stanza_goody";
 
-const SFONDO = "./resources/imgs/ambienti/stanza_goody/stanza_goody.png";
-const PRIMO_PIANO = "./resources/imgs/ambienti/stanza_da_letto/stanza_genitori_colori_primo_piano.png"; //da cambiare quando avremo il primo piano della stanza
+const SFONDO = "./resources/imgs/ambienti/stanza_goody/stanza_goody.jpg";
+const PRIMO_PIANO = "./resources/imgs/ambienti/stanza_goody/stanza_goody_primo.png"
 const LARGHEZZA_MONDO = 1676;
 
 const SFONDO_X = 0;

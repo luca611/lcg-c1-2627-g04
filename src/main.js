@@ -3,7 +3,7 @@ const ALTEZZA_SCHERMO = 720;
 const GRAVITA = 900;
 
 const CANVAS_ID = "game";
-const COLORE_SFONDO = 0x000000;
+const COLORE_SFONDO = 0xBEBEBE;
 const DEBUG_MODE = true;
 
 PP.game.create({

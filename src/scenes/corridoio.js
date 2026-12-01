@@ -4,7 +4,6 @@ import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
 
 const ALTEZZA_SCHERMO = 720;
-
 const LARGHEZZA_SCHERMO = 1280;
 
 const NOME = "corridoio";
