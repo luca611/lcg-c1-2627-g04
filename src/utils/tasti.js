@@ -11,3 +11,5 @@ export const TASTO_INTERAZIONE = PP.key_codes.E;
 export const TASTO_OCCHIALI = PP.key_codes.G;
 //--Dialoghi--
 export const TASTO_CONTINUA = PP.key_codes.SPACE;
+//--Menu--
+export const TASTO_INDIETRO = PP.key_codes.ESC;

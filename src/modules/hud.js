@@ -3,6 +3,22 @@ import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIA
 
 const ANNERIMENTO_BORDO = "./resources/Hud/BordoAnnerito.png";
 
+const IMMAGINE_SFONDO_TESTO = "./resources/Hud/dialoghi/sfondo_testo.png";
+const IMMAGINE_SFONDO_NOME = "./resources/Hud/dialoghi/sfondo_nome.png";
+const IMMAGINE_SFONDO_HINT = "./resources/Hud/dialoghi/sfondo_hint.png";
+const IMMAGINE_TASTO_NORMALE = "./resources/Hud/dialoghi/tasto_normale.png";
+const IMMAGINE_TASTO_FATTO = "./resources/Hud/dialoghi/tasto_fatto.png";
+const IMMAGINE_TASTO_SPAZIO_NORMALE = "./resources/Hud/dialoghi/tasto_spazio_normale.png";
+const IMMAGINE_TASTO_SPAZIO_FATTO = "./resources/Hud/dialoghi/tasto_spazio_fatto.png";
+
+const IMMAGINE_LOGO_MENU = "./resources/Hud/menu/logo.png";
+const IMMAGINE_PULSANTE_GIOCA = "./resources/Hud/menu/pulsante_gioca.png";
+const IMMAGINE_PULSANTE_STORIA = "./resources/Hud/menu/pulsante_storia.png";
+const IMMAGINE_PULSANTE_CREDITS = "./resources/Hud/menu/pulsante_credits.png";
+const IMMAGINE_PULSANTE_INDIETRO = "./resources/Hud/menu/pulsante_indietro.png";
+const IMMAGINE_PULSANTE_PRECEDENTE = "./resources/Hud/menu/pulsante_pagina_precedente.png";
+const IMMAGINE_PULSANTE_SUCCESSIVA = "./resources/Hud/menu/pulsante_pagina_successiva.png";
+
 export const LARGHEZZA_SCHERMO = 1280;
 export const ALTEZZA_SCHERMO = 720;
 export const HUD_Z_INDEX = 100;
@@ -12,9 +28,6 @@ const BOX_ALTEZZA = 200;
 const RITRATTO_LATO = 200;
 const SPAZIO_RITRATTO_TESTO = 10;
 const BOX_TESTO_LARGHEZZA = LARGHEZZA_SCHERMO - BOX_MARGINE * 2 - RITRATTO_LATO - SPAZIO_RITRATTO_TESTO;
-
-const COLORE_SFONDO_TESTO = "0x2E7D32";
-const COLORE_SFONDO_NOME = "0x4D203E";
 
 const FONT = "Arial";
 const TESTO_DIMENSIONE = 26;
@@ -32,7 +45,6 @@ const INDICATORE_MARGINE = 14;
 const INDICATORE_TESTO = " Premi SPAZIO per continuare ";
 const INDICATORE_PERIODO_LAMPEGGIO = 30;
 
-const COLORE_SFONDO_HINT = "0x808080";
 const HINT_LARGHEZZA = 520;
 const HINT_ALTEZZA = 140;
 const HINT_PADDING = 16;
@@ -45,16 +57,36 @@ const TASTO_SPAZIO_LARGHEZZA = 260;
 const TASTI_DISTANZA = 24;
 const TASTO_ETICHETTA_DIMENSIONE = 30;
 const TASTO_ETICHETTA_COLORE = "0x3B1F33";
-const TASTO_COLORE_NORMALE = "0xF3E9DC";
-const TASTO_COLORE_FATTO = "0x9BE29B";
 
 const DEFINIZIONE_TASTI = {
-    A: { etichetta: "A", codice: TASTO_SINISTRA, larghezza: TASTO_LARGHEZZA },
-    D: { etichetta: "D", codice: TASTO_DESTRA, larghezza: TASTO_LARGHEZZA },
-    SPAZIO: { etichetta: "SPAZIO", codice: TASTO_SALTO, larghezza: TASTO_SPAZIO_LARGHEZZA },
-    DESTRA: { etichetta: "→", codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA },
-    G: { etichetta: "G", codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA }
+    A: { etichetta: "A", codice: TASTO_SINISTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
+    D: { etichetta: "D", codice: TASTO_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
+    SPAZIO: { etichetta: "SPAZIO", codice: TASTO_SALTO, larghezza: TASTO_SPAZIO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_SPAZIO_NORMALE, immagine_fatto: IMMAGINE_TASTO_SPAZIO_FATTO },
+    DESTRA: { etichetta: "→", codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
+    G: { etichetta: "G", codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO }
 };
+
+const SCENA_HOME = "schermata_home";
+const SCENA_GIOCO = "tutorial";
+const SCENA_STORIA = "storia";
+const SCENA_CREDITS = "credits";
+
+const MENU_MARGINE_DESTRO = 80;
+const MENU_X = LARGHEZZA_SCHERMO - MENU_MARGINE_DESTRO;
+const MENU_LOGO_Y = 60;
+const MENU_LOGO_ALTEZZA = 200;
+const MENU_PRIMO_PULSANTE_Y = MENU_LOGO_Y + MENU_LOGO_ALTEZZA + 50;
+const MENU_PULSANTE_ALTEZZA = 80;
+const MENU_SPAZIO_PULSANTI = 30;
+
+const INDIETRO_MARGINE = 20;
+const INDIETRO_LATO = 50;
+const INDIETRO_TESTO = "Esc";
+const INDIETRO_TESTO_DIMENSIONE = 32;
+const INDIETRO_TESTO_COLORE = "0xFFFFFF";
+const INDIETRO_TESTO_SPAZIO = 20;
+
+const NAVIGAZIONE_MARGINE = 20;
 
 const PIVOT_ALTO_SINISTRA = 0;
 const PIVOT_CENTRO = 0.5;
@@ -65,6 +97,15 @@ let img_ritratti = {};
 let img_sfondo_testo;
 let img_sfondo_nome;
 let img_sfondo_hint;
+let img_tasti = {};
+let img_logo_menu;
+let img_pulsante_gioca;
+let img_pulsante_storia;
+let img_pulsante_credits;
+let img_pulsante_indietro;
+let img_pulsante_precedente;
+let img_pulsante_successiva;
+let pulsante_precedente;
 let layer_hud;
 let elementi_hud = [];
 
@@ -84,9 +125,17 @@ export function inizializza_HUD(scene) {
     for (const nome in RITRATTI) {
         img_ritratti[nome] = PP.assets.image.load(scene, RITRATTI[nome]);
     }
-    img_sfondo_testo = PP.assets.image.load_color(scene, COLORE_SFONDO_TESTO, BOX_TESTO_LARGHEZZA, BOX_ALTEZZA);
-    img_sfondo_nome = PP.assets.image.load_color(scene, COLORE_SFONDO_NOME, RITRATTO_LATO, NOME_ALTEZZA);
-    img_sfondo_hint = PP.assets.image.load_color(scene, COLORE_SFONDO_HINT, HINT_LARGHEZZA, HINT_ALTEZZA);
+    img_sfondo_testo = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO);
+    img_sfondo_nome = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME);
+    img_sfondo_hint = PP.assets.image.load(scene, IMMAGINE_SFONDO_HINT);
+
+    img_tasti = {};
+    for (const id in DEFINIZIONE_TASTI) {
+        img_tasti[id] = {
+            normale: PP.assets.image.load(scene, DEFINIZIONE_TASTI[id].immagine_normale),
+            fatto: PP.assets.image.load(scene, DEFINIZIONE_TASTI[id].immagine_fatto)
+        };
+    }
 }
 
 export function crea_layer_HUD(scene) {
@@ -224,8 +273,8 @@ function crea_tasto(scene, id) {
 
     const tasto = { codice: definizione.codice, larghezza: definizione.larghezza, usato: false };
 
-    tasto.cappuccio = PP.shapes.rectangle_add(scene, 0, 0, tasto.larghezza, TASTO_ALTEZZA, TASTO_COLORE_NORMALE, 1);
-    tasto.cappuccio_fatto = PP.shapes.rectangle_add(scene, 0, 0, tasto.larghezza, TASTO_ALTEZZA, TASTO_COLORE_FATTO, 1);
+    tasto.cappuccio = PP.assets.image.add(scene, img_tasti[id].normale, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
+    tasto.cappuccio_fatto = PP.assets.image.add(scene, img_tasti[id].fatto, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
     tasto.etichetta = PP.shapes.text_styled_add(scene, 0, 0, definizione.etichetta, TASTO_ETICHETTA_DIMENSIONE, FONT, "bold", TASTO_ETICHETTA_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
 
     tasto.parti = [tasto.cappuccio, tasto.cappuccio_fatto, tasto.etichetta];
@@ -312,4 +361,92 @@ function aggiorna_hint(scene) {
         tasto.cappuccio_fatto.visibility.hidden = !tasto.usato;
         tasto.etichetta.visibility.hidden = false;
     }
+}
+
+
+// ===================== INTERFACCIA MENU HOME =====================
+
+export function carica_menu(scene) {
+    img_logo_menu = PP.assets.image.load(scene, IMMAGINE_LOGO_MENU);
+    img_pulsante_gioca = PP.assets.image.load(scene, IMMAGINE_PULSANTE_GIOCA);
+    img_pulsante_storia = PP.assets.image.load(scene, IMMAGINE_PULSANTE_STORIA);
+    img_pulsante_credits = PP.assets.image.load(scene, IMMAGINE_PULSANTE_CREDITS);
+}
+
+export function crea_menu(scene) {
+    crea_layer_HUD(scene);
+
+    const logo = PP.assets.image.add(scene, img_logo_menu, MENU_X, MENU_LOGO_Y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_a_HUD(logo);
+
+    crea_pulsante_menu(scene, img_pulsante_gioca, 0, avvia_gioco);
+    crea_pulsante_menu(scene, img_pulsante_storia, 1, avvia_storia);
+    crea_pulsante_menu(scene, img_pulsante_credits, 2, avvia_credits);
+}
+
+function crea_pulsante_menu(scene, immagine, posizione, azione) {
+    const y = MENU_PRIMO_PULSANTE_Y + posizione * (MENU_PULSANTE_ALTEZZA + MENU_SPAZIO_PULSANTI);
+    const pulsante = PP.assets.image.add(scene, immagine, MENU_X, y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_a_HUD(pulsante);
+    PP.interactive.mouse.add(pulsante, "pointerdown", azione);
+}
+
+export function avvia_gioco(scene) {
+    PP.scenes.start(SCENA_GIOCO);
+}
+
+function avvia_storia(scene) {
+    PP.scenes.start(SCENA_STORIA);
+}
+
+function avvia_credits(scene) {
+    PP.scenes.start(SCENA_CREDITS);
+}
+
+export function carica_pulsante_indietro(scene) {
+    img_pulsante_indietro = PP.assets.image.load(scene, IMMAGINE_PULSANTE_INDIETRO);
+}
+
+export function crea_pulsante_indietro(scene) {
+    crea_layer_HUD(scene);
+
+    const pulsante = PP.assets.image.add(scene, img_pulsante_indietro, INDIETRO_MARGINE, INDIETRO_MARGINE, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_a_HUD(pulsante);
+    PP.interactive.mouse.add(pulsante, "pointerdown", torna_alla_home);
+
+    const testo_x = INDIETRO_MARGINE + INDIETRO_LATO + INDIETRO_TESTO_SPAZIO;
+    const testo_y = INDIETRO_MARGINE + INDIETRO_LATO / 2;
+    const testo = PP.shapes.text_styled_add(scene, testo_x, testo_y, INDIETRO_TESTO, INDIETRO_TESTO_DIMENSIONE, FONT, "bold", INDIETRO_TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
+    aggiungi_a_HUD(testo);
+}
+
+export function torna_alla_home(scene) {
+    PP.scenes.start(SCENA_HOME);
+}
+
+
+// ===================== INTERFACCIA: NAVIGAZIONE STORIA =====================
+
+export function carica_navigazione(scene) {
+    img_pulsante_precedente = PP.assets.image.load(scene, IMMAGINE_PULSANTE_PRECEDENTE);
+    img_pulsante_successiva = PP.assets.image.load(scene, IMMAGINE_PULSANTE_SUCCESSIVA);
+}
+
+// va chiamata dopo crea_pulsante_indietro, che crea il layer HUD
+export function crea_navigazione(scene, azione_precedente, azione_successiva) {
+    const x_sinistra = NAVIGAZIONE_MARGINE;
+    const x_destra = LARGHEZZA_SCHERMO - NAVIGAZIONE_MARGINE;
+    const y = ALTEZZA_SCHERMO - NAVIGAZIONE_MARGINE;
+
+    pulsante_precedente = PP.assets.image.add(scene, img_pulsante_precedente, x_sinistra, y, PIVOT_ALTO_SINISTRA, PIVOT_BASSO_DESTRA);
+    aggiungi_a_HUD(pulsante_precedente);
+    PP.interactive.mouse.add(pulsante_precedente, "pointerdown", azione_precedente);
+
+    const pulsante_successiva = PP.assets.image.add(scene, img_pulsante_successiva, x_destra, y, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
+    aggiungi_a_HUD(pulsante_successiva);
+    PP.interactive.mouse.add(pulsante_successiva, "pointerdown", azione_successiva);
+}
+
+export function mostra_pulsante_precedente(visibile) {
+    pulsante_precedente.visibility.hidden = !visibile;
 }
