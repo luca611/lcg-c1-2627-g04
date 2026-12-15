@@ -35,6 +35,7 @@ const DESTINAZIONE_OCCHIALI = "stanza_goody";
 
 const PORTA_1_X = 130;
 const PORTA_1_DESTINAZIONE = "corridoioBN"; 
+const PORTA_1_ATTIVA = true;
 
 const assets = {};
 let goody = null;
@@ -60,7 +61,7 @@ function crea_bordi(scene) {
 }
 
 function crea_porte(scene) {
-    const porta1 = Porte.crea(scene, PORTA_1_X, PAVIMENTO_Y, PORTA_1_DESTINAZIONE);
+    const porta1 = Porte.crea(scene, PORTA_1_X, PAVIMENTO_Y, PORTA_1_DESTINAZIONE, PORTA_1_ATTIVA);
     return [porta1];
 }
 
@@ -88,6 +89,7 @@ function crea_primo_piano(scene) {
 
 function preload(scene) {
     Goody.carica(scene);
+    Porte.carica(scene);
     Hud.inizializza_HUD(scene);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
     assets.primo_piano = PP.assets.image.load(scene, PRIMO_PIANO);

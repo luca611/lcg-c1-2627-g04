@@ -21,15 +21,19 @@ const MARGINE_CADUTA = 10;
 const PORTA_1_X = 629;
 const PORTA_1_Y = 2876;
 const PORTA_1_DESTINAZIONE = "stanzaBN";
+const PORTA_1_ATTIVA = true;
 const PORTA_2_X = 5913;
 const PORTA_2_Y = 1683;
 const PORTA_2_DESTINAZIONE = "stanza_bimbaBN";
+const PORTA_2_ATTIVA = true;
 const PORTA_3_X = 8707;
 const PORTA_3_Y = 2861;
 const PORTA_3_DESTINAZIONE = "stanza_goodyBN";
+const PORTA_3_ATTIVA = true;
 const PORTA_4_X = 11119;
 const PORTA_4_Y = 983;
 const PORTA_4_DESTINAZIONE = "salottoBN";
+const PORTA_4_ATTIVA = true;
 
 const OFFSET_CAMERA_Y = 120;
 
@@ -41,10 +45,10 @@ function imposta_mondo(scene) {
     GameCamera.inizializza(scene, LARGHEZZA_MONDO, ALTEZZA_MONDO);
 }
 function crea_porte(scene) {
-    const porta1 = Porte.crea(scene, PORTA_1_X, PORTA_1_Y, PORTA_1_DESTINAZIONE);
-    const porta2 = Porte.crea(scene, PORTA_2_X, PORTA_2_Y, PORTA_2_DESTINAZIONE);
-    const porta3 = Porte.crea(scene, PORTA_3_X, PORTA_3_Y, PORTA_3_DESTINAZIONE);
-    const porta4 = Porte.crea(scene, PORTA_4_X, PORTA_4_Y, PORTA_4_DESTINAZIONE);
+    const porta1 = Porte.crea(scene, PORTA_1_X, PORTA_1_Y, PORTA_1_DESTINAZIONE, PORTA_1_ATTIVA);
+    const porta2 = Porte.crea(scene, PORTA_2_X, PORTA_2_Y, PORTA_2_DESTINAZIONE, PORTA_2_ATTIVA);
+    const porta3 = Porte.crea(scene, PORTA_3_X, PORTA_3_Y, PORTA_3_DESTINAZIONE, PORTA_3_ATTIVA);
+    const porta4 = Porte.crea(scene, PORTA_4_X, PORTA_4_Y, PORTA_4_DESTINAZIONE, PORTA_4_ATTIVA);
     return [porta1, porta2, porta3, porta4];
 }
 
@@ -105,6 +109,7 @@ function riporta_allo_spawn_se_caduto() {
 
 function preload(scene) {
     Goody.carica(scene);
+    Porte.carica(scene);
     Hud.inizializza_HUD(scene);
     Piattaforme.carica_immagini_piattaforme(scene, PIATTAFORME);
 }

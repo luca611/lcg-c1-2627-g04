@@ -28,12 +28,16 @@ const DESTINAZIONE_OCCHIALI = "corridoioBN";
 
 const PORTA_1_X = 150;
 const PORTA_1_DESTINAZIONE = "stanza";
+const PORTA_1_ATTIVA = true;
 const PORTA_2_X = 560;
 const PORTA_2_DESTINAZIONE = "stanza_bimba";
+const PORTA_2_ATTIVA = true;
 const PORTA_3_X = 1060;
 const PORTA_3_DESTINAZIONE = "stanza_goody";
+const PORTA_3_ATTIVA = true;
 const PORTA_4_X = 1490;
 const PORTA_4_DESTINAZIONE = "salotto";
+const PORTA_4_ATTIVA = true;
 
 const assets = {};
 let goody = null;
@@ -59,10 +63,10 @@ function crea_bordi(scene) {
 }
 
 function crea_porte(scene) {
-    const porta1 = Porte.crea(scene, PORTA_1_X, PAVIMENTO_Y, PORTA_1_DESTINAZIONE);
-    const porta2 = Porte.crea(scene, PORTA_2_X, PAVIMENTO_Y, PORTA_2_DESTINAZIONE);
-    const porta3 = Porte.crea(scene, PORTA_3_X, PAVIMENTO_Y, PORTA_3_DESTINAZIONE);
-    const porta4 = Porte.crea(scene, PORTA_4_X, PAVIMENTO_Y, PORTA_4_DESTINAZIONE);
+    const porta1 = Porte.crea(scene, PORTA_1_X, PAVIMENTO_Y, PORTA_1_DESTINAZIONE, PORTA_1_ATTIVA);
+    const porta2 = Porte.crea(scene, PORTA_2_X, PAVIMENTO_Y, PORTA_2_DESTINAZIONE, PORTA_2_ATTIVA);
+    const porta3 = Porte.crea(scene, PORTA_3_X, PAVIMENTO_Y, PORTA_3_DESTINAZIONE, PORTA_3_ATTIVA);
+    const porta4 = Porte.crea(scene, PORTA_4_X, PAVIMENTO_Y, PORTA_4_DESTINAZIONE, PORTA_4_ATTIVA);
     return [porta1, porta2, porta3, porta4];
 }
 
@@ -105,6 +109,7 @@ function imposta_camera(scene) {
 
 function preload(scene) {
     Goody.carica(scene);
+    Porte.carica(scene);
     Hud.inizializza_HUD(scene);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
 }
