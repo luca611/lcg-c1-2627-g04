@@ -22,6 +22,7 @@ const IMMAGINE_PULSANTE_SUCCESSIVA = "./resources/Hud/menu/pulsante_pagina_succe
 export const LARGHEZZA_SCHERMO = 1280;
 export const ALTEZZA_SCHERMO = 720;
 export const HUD_Z_INDEX = 100;
+const BORDO_Z_INDEX = HUD_Z_INDEX - 1; // livello piu' basso della HUD, sopra il mondo di gioco
 
 const BOX_MARGINE = 24;
 const BOX_ALTEZZA = 200;
@@ -187,7 +188,17 @@ export function aggiungi_a_HUD(elemento) {
     elementi_hud.push(elemento);
 }
 
+function crea_bordo(scene) {
+    const layer_bordo = PP.layers.create(scene);
+    PP.layers.set_z_index(layer_bordo, BORDO_Z_INDEX);
+
+    const bordo = PP.assets.image.add(scene, img_annerimento_bordo, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    rendi_fisso(bordo);
+    PP.layers.add_to_layer(layer_bordo, bordo);
+}
+
 export function visualizza_HUD(scene) {
+    crea_bordo(scene);
     crea_layer_HUD(scene);
     crea_box_dialogo(scene);
     crea_hint(scene);
