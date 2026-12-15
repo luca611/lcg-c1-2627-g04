@@ -2,6 +2,7 @@ import * as Goody from "../modules/goody.js";
 import * as Porte from "../modules/porte.js";
 import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
+import * as Hud from "../modules/hud.js";
 
 const ALTEZZA_SCHERMO = 720;
 const LARGHEZZA_SCHERMO = 1280;
@@ -104,12 +105,14 @@ function imposta_camera(scene) {
 
 function preload(scene) {
     Goody.carica(scene);
+    Hud.inizializza_HUD(scene);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
 }
 
 function create(scene) {
     //Parallasse.imposta_dimensioni(LARGHEZZA_MONDO,ALTEZZA_SCHERMO);
     imposta_mondo(scene);
+    Hud.visualizza_HUD(scene);
     crea_sfondo(scene);
     const pavimento = crea_pavimento(scene);
     const bordi = crea_bordi(scene);
@@ -119,6 +122,7 @@ function create(scene) {
 }
 
 function update(scene) {
+    Hud.aggiorna_HUD(scene);
     PP.game_state.set_variable("GoodyXstanza", goody.geometry.x);
     PP.game_state.set_variable("stanzaPreSwap", NOME);
     Goody.aggiorna(scene, goody, DESTINAZIONE_OCCHIALI);

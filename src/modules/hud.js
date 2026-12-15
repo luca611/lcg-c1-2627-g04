@@ -1,5 +1,5 @@
 import { LATO_SINISTRA, RITRATTI } from "../utils/dialoghi.js";
-import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIALI, TASTO_FRECCIA_DESTRA } from "../utils/tasti.js";
+import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIALI, TASTO_FRECCIA_DESTRA, TASTO_PROVA_CONSAPEVOLEZZA_SU, TASTO_PROVA_CONSAPEVOLEZZA_GIU, TASTO_PROVA_VITA_SU } from "../utils/tasti.js";
 
 const ANNERIMENTO_BORDO = "./resources/Hud/BordoAnnerito.png";
 
@@ -70,6 +70,7 @@ const SCENA_HOME = "schermata_home";
 const SCENA_GIOCO = "tutorial";
 const SCENA_STORIA = "storia";
 const SCENA_CREDITS = "credits";
+const SCENA_GAME_OVER = "game_over";
 
 const MENU_MARGINE_DESTRO = 80;
 const MENU_X = LARGHEZZA_SCHERMO - MENU_MARGINE_DESTRO;
@@ -87,6 +88,31 @@ const INDIETRO_TESTO_COLORE = "0xFFFFFF";
 const INDIETRO_TESTO_SPAZIO = 20;
 
 const NAVIGAZIONE_MARGINE = 20;
+
+const VARIABILE_CONSAPEVOLEZZA = "consapevolezza";
+const VARIABILE_VITE = "vite";
+const CONSAPEVOLEZZA_MINIMA = 0;
+const CONSAPEVOLEZZA_MASSIMA = 5;
+const VITE_MASSIME = 3;
+
+const STATO_MARGINE = 20;
+const STATO_SPAZIO = 10;
+const CONSAPEVOLEZZA_LATO = 70;
+const VITA_LATO = 40;
+const OGGETTO_LARGHEZZA = 50;
+const OGGETTO_ALTEZZA = 90;
+
+const SPRITESHEET_CONSAPEVOLEZZA = "./resources/Hud/stato/consapevolezza.png"; // 6 frame 70x70, livelli 0-5
+const SPRITESHEET_VITE = "./resources/Hud/stato/vite.png"; // 2 frame 40x40: 0 = attiva, 1 = persa
+const IMMAGINE_PAUSA = "./resources/Hud/stato/pausa.png"; // 50x90
+const IMMAGINE_COMANDI = "./resources/Hud/stato/comandi.png"; // 50x90
+
+const FRAME_VITA_ATTIVA = 0;
+const FRAME_VITA_PERSA = 1;
+const FRAME_RATE_STATO = 1;
+const ANIM_CONSAPEVOLEZZA = "hud_consapevolezza_";
+const ANIM_VITA_ATTIVA = "hud_vita_attiva";
+const ANIM_VITA_PERSA = "hud_vita_persa";
 
 const PIVOT_ALTO_SINISTRA = 0;
 const PIVOT_CENTRO = 0.5;
@@ -108,6 +134,12 @@ let img_pulsante_successiva;
 let pulsante_precedente;
 let layer_hud;
 let elementi_hud = [];
+
+let spritesheet_consapevolezza;
+let spritesheet_vite;
+let img_pausa;
+let img_comandi;
+let indicatori = null;
 
 let box = null;
 let dialogo = null;
@@ -136,6 +168,11 @@ export function inizializza_HUD(scene) {
             fatto: PP.assets.image.load(scene, DEFINIZIONE_TASTI[id].immagine_fatto)
         };
     }
+
+    spritesheet_consapevolezza = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_CONSAPEVOLEZZA, CONSAPEVOLEZZA_LATO, CONSAPEVOLEZZA_LATO);
+    spritesheet_vite = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_VITE, VITA_LATO, VITA_LATO);
+    img_pausa = PP.assets.image.load(scene, IMMAGINE_PAUSA);
+    img_comandi = PP.assets.image.load(scene, IMMAGINE_COMANDI);
 }
 
 export function crea_layer_HUD(scene) {
@@ -154,11 +191,16 @@ export function visualizza_HUD(scene) {
     crea_layer_HUD(scene);
     crea_box_dialogo(scene);
     crea_hint(scene);
+
+    if (PP.game_state.get_variable(VARIABILE_VITE) === undefined) reimposta_progressi();
+    crea_indicatori(scene);
 }
 
 export function aggiorna_HUD(scene) {
     aggiorna_hint(scene);
     aggiorna_dialogo(scene);
+    aggiorna_tasti_prova(scene);
+    aggiorna_indicatori();
 }
 
 function crea_box_dialogo(scene) {
@@ -251,7 +293,7 @@ function chiudi_dialogo(scene) {
     if (al_termine) al_termine(scene);
 }
 
-// va chiamata per ultima nell'update: lo spazio che chiude il dialogo non deve far saltare nello stesso frame
+// va chiamata per ultima nell'update lo spazio che chiude il dialogo non deve far saltare nello stesso frame
 export function aggiorna_dialogo(scene) {
     if (dialogo === null) return;
 
@@ -364,6 +406,114 @@ function aggiorna_hint(scene) {
 }
 
 
+// ===================== CONSAPEVOLEZZA E VITE =====================
+
+export function reimposta_progressi() {
+    PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA, CONSAPEVOLEZZA_MINIMA);
+    PP.game_state.set_variable(VARIABILE_VITE, VITE_MASSIME);
+}
+
+export function aumenta_consapevolezza() {
+    const livello = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA);
+    if (livello < CONSAPEVOLEZZA_MASSIMA) {
+        PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA, livello + 1);
+    }
+}
+
+export function diminuisci_consapevolezza() {
+    const livello = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA);
+    if (livello > CONSAPEVOLEZZA_MINIMA) {
+        PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA, livello - 1);
+    }
+}
+
+export function perdi_vita() {
+    const vite = PP.game_state.get_variable(VARIABILE_VITE);
+    if (vite > 0) {
+        PP.game_state.set_variable(VARIABILE_VITE, vite - 1);
+    }
+    if (vite === 1) {
+        PP.scenes.start(SCENA_GAME_OVER);
+    }
+}
+
+export function aggiungi_vita() {
+    const vite = PP.game_state.get_variable(VARIABILE_VITE);
+    if (vite < VITE_MASSIME) {
+        PP.game_state.set_variable(VARIABILE_VITE, vite + 1);
+    }
+}
+
+export function ripristina_vite() {
+    PP.game_state.set_variable(VARIABILE_VITE, VITE_MASSIME);
+}
+
+function aggiungi_animazione_frame(scene, sprite, nome, frame) {
+    if (scene.anims.exists(nome)) {
+        sprite.list_of_animations.push(nome);
+    } else {
+        PP.assets.sprite.animation_add_list(sprite, nome, [frame], FRAME_RATE_STATO, 0);
+    }
+}
+
+function crea_indicatori(scene) {
+    const consapevolezza_x = STATO_MARGINE;
+    const consapevolezza_y = STATO_MARGINE;
+    const vite_x = consapevolezza_x + CONSAPEVOLEZZA_LATO + STATO_SPAZIO;
+    const vite_y = consapevolezza_y + (CONSAPEVOLEZZA_LATO - VITA_LATO) / 2;
+    const oggetti_y = consapevolezza_y + CONSAPEVOLEZZA_LATO + STATO_SPAZIO;
+
+    indicatori = { consapevolezza_mostrata: -1, vite_mostrate: -1, vite: [] };
+
+    indicatori.consapevolezza = PP.assets.sprite.add(scene, spritesheet_consapevolezza, consapevolezza_x, consapevolezza_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    for (let livello = CONSAPEVOLEZZA_MINIMA; livello <= CONSAPEVOLEZZA_MASSIMA; livello++) {
+        aggiungi_animazione_frame(scene, indicatori.consapevolezza, ANIM_CONSAPEVOLEZZA + livello, livello);
+    }
+    aggiungi_a_HUD(indicatori.consapevolezza);
+
+    for (let i = 0; i < VITE_MASSIME; i++) {
+        const x = vite_x + i * (VITA_LATO + STATO_SPAZIO);
+        const vita = PP.assets.sprite.add(scene, spritesheet_vite, x, vite_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+        aggiungi_animazione_frame(scene, vita, ANIM_VITA_ATTIVA, FRAME_VITA_ATTIVA);
+        aggiungi_animazione_frame(scene, vita, ANIM_VITA_PERSA, FRAME_VITA_PERSA);
+        aggiungi_a_HUD(vita);
+        indicatori.vite.push(vita);
+    }
+
+    const pausa_x = STATO_MARGINE;
+    const comandi_x = STATO_MARGINE + OGGETTO_LARGHEZZA + STATO_SPAZIO;
+    const pausa = PP.assets.image.add(scene, img_pausa, pausa_x, oggetti_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    const comandi = PP.assets.image.add(scene, img_comandi, comandi_x, oggetti_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_a_HUD(pausa);
+    aggiungi_a_HUD(comandi);
+}
+
+function aggiorna_indicatori() {
+    const livello = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA);
+    if (livello !== indicatori.consapevolezza_mostrata) {
+        PP.assets.sprite.animation_play(indicatori.consapevolezza, ANIM_CONSAPEVOLEZZA + livello);
+        indicatori.consapevolezza_mostrata = livello;
+    }
+
+    const vite = PP.game_state.get_variable(VARIABILE_VITE);
+    if (vite !== indicatori.vite_mostrate) {
+        for (let i = 0; i < VITE_MASSIME; i++) {
+            let animazione = ANIM_VITA_PERSA;
+            if (i < vite) animazione = ANIM_VITA_ATTIVA;
+            PP.assets.sprite.animation_play(indicatori.vite[i], animazione);
+        }
+        indicatori.vite_mostrate = vite;
+    }
+}
+
+// DA TOGLIERE NEL GIOCO DEFINITIV
+function aggiorna_tasti_prova(scene) {
+    if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_CONSAPEVOLEZZA_SU)) aumenta_consapevolezza();
+    if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_CONSAPEVOLEZZA_GIU)) diminuisci_consapevolezza();
+    if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_VITA_SU)) aggiungi_vita();
+}
+
+
 // ===================== INTERFACCIA MENU HOME =====================
 
 export function carica_menu(scene) {
@@ -392,6 +542,7 @@ function crea_pulsante_menu(scene, immagine, posizione, azione) {
 }
 
 export function avvia_gioco(scene) {
+    reimposta_progressi();
     PP.scenes.start(SCENA_GIOCO);
 }
 
@@ -425,14 +576,11 @@ export function torna_alla_home(scene) {
 }
 
 
-// ===================== INTERFACCIA: NAVIGAZIONE STORIA =====================
-
 export function carica_navigazione(scene) {
     img_pulsante_precedente = PP.assets.image.load(scene, IMMAGINE_PULSANTE_PRECEDENTE);
     img_pulsante_successiva = PP.assets.image.load(scene, IMMAGINE_PULSANTE_SUCCESSIVA);
 }
 
-// va chiamata dopo crea_pulsante_indietro, che crea il layer HUD
 export function crea_navigazione(scene, azione_precedente, azione_successiva) {
     const x_sinistra = NAVIGAZIONE_MARGINE;
     const x_destra = LARGHEZZA_SCHERMO - NAVIGAZIONE_MARGINE;
