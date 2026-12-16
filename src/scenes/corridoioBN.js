@@ -2,6 +2,7 @@ import * as Goody from "../modules/goody.js";
 import * as Piattaforme from "../modules/piattaforme.js";
 import * as GameCamera from "../modules/camera.js";
 import * as Hud from "../modules/hud.js";
+import * as Obiettivi from "../modules/obiettivi.js";
 import { PIATTAFORME } from "../utils/posizione_piattaforme.js";
 import * as Porte from "../modules/porte.js";
 
@@ -111,6 +112,7 @@ function preload(scene) {
     Goody.carica(scene);
     Porte.carica(scene);
     Hud.inizializza_HUD(scene);
+    Obiettivi.carica(scene, NOME);
     Piattaforme.carica_immagini_piattaforme(scene, PIATTAFORME);
 }
 
@@ -118,19 +120,22 @@ function create(scene) {
     imposta_mondo(scene);
     Hud.visualizza_HUD(scene);
     piattaforme = crea_piattaforme(scene);
+    Obiettivi.crea(scene, NOME);
 
     const porte = crea_porte(scene);
     crea_giocatore(scene,porte);
+    Obiettivi.attiva_rilevamento(scene, goody);
     imposta_camera(scene);
 }
 
 function update(scene) {
-    Hud.aggiorna_HUD(scene);
     console.log(goody.lanciato_da_molla);
     Piattaforme.aggiorna(scene, goody, piattaforme);
     Goody.aggiorna(scene, goody, DESTINAZIONE_OCCHIALI);
     riporta_allo_spawn_se_caduto();
     Porte.gestisci_interazione_porta(scene, goody);
+    Obiettivi.aggiorna(scene);
+    Hud.aggiorna_HUD(scene);
 }
 
 function destroy(scene) {

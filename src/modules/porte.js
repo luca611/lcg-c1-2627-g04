@@ -7,7 +7,6 @@ export function carica(scene) {
     Interazioni.carica(scene);
 }
 
-// x e y sono la posizione dei piedi della porta; attiva = false la tiene chiusa
 export function crea(scene, x, y, destinazione, attiva) {
     const porta = Interazioni.crea(scene, x, y - ALTEZZA_PORTA / 2, LARGHEZZA_PORTA, ALTEZZA_PORTA, cambia_scena, attiva);
     porta.scena_destinazione = destinazione;

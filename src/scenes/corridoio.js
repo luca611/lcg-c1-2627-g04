@@ -3,6 +3,7 @@ import * as Porte from "../modules/porte.js";
 import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
 import * as Hud from "../modules/hud.js";
+import * as Obiettivi from "../modules/obiettivi.js";
 
 const ALTEZZA_SCHERMO = 720;
 const LARGHEZZA_SCHERMO = 1280;
@@ -95,6 +96,12 @@ function crea_giocatore(scene, pavimento, porte, bordi) {
         }
     }
     
+    const spawn = Obiettivi.spawn_corrente(NOME);
+    if (spawn !== null) {
+        goody_spawn_x = spawn.x;
+        goody_spawn_direzione = spawn.direzione;
+    }
+
     goody = Goody.inizializza(scene, goody_spawn_x, PAVIMENTO_Y, PUO_SALTARE, goody_spawn_direzione);
     PP.physics.add_collider(scene, goody, pavimento);
     for (const bordo of bordi) {
@@ -111,6 +118,7 @@ function preload(scene) {
     Goody.carica(scene);
     Porte.carica(scene);
     Hud.inizializza_HUD(scene);
+    Obiettivi.carica(scene, NOME);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
 }
 
@@ -119,19 +127,22 @@ function create(scene) {
     imposta_mondo(scene);
     Hud.visualizza_HUD(scene);
     crea_sfondo(scene);
+    Obiettivi.crea(scene, NOME);
     const pavimento = crea_pavimento(scene);
     const bordi = crea_bordi(scene);
     const porte = crea_porte(scene);
     crea_giocatore(scene, pavimento, porte, bordi);
+    Obiettivi.attiva_rilevamento(scene, goody);
     imposta_camera(scene);
 }
 
 function update(scene) {
-    Hud.aggiorna_HUD(scene);
     PP.game_state.set_variable("GoodyXstanza", goody.geometry.x);
     PP.game_state.set_variable("stanzaPreSwap", NOME);
     Goody.aggiorna(scene, goody, DESTINAZIONE_OCCHIALI);
     Porte.gestisci_interazione_porta(scene, goody);
+    Obiettivi.aggiorna(scene);
+    Hud.aggiorna_HUD(scene);
 }
 
 function destroy(scene) {

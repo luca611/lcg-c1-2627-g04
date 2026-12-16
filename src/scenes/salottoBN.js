@@ -3,6 +3,7 @@ import * as Porte from "../modules/porte.js";
 import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
 import * as Hud from "../modules/hud.js";
+import * as Obiettivi from "../modules/obiettivi.js";
 import * as Parallasse from "../modules/parallasse.js";
 
 const ALTEZZA_SCHERMO = 720;
@@ -85,6 +86,7 @@ function crea_giocatore(scene, pavimento, porte, bordi) {
         PP.physics.add_collider(scene, goody, bordo);
     }
     Porte.attiva_rilevamento_porte(scene, goody, porte);
+    Obiettivi.attiva_rilevamento(scene, goody);
 }
 
 function imposta_camera(scene) {
@@ -111,6 +113,7 @@ function preload(scene) {
     Goody.carica(scene);
     Porte.carica(scene);
     Hud.inizializza_HUD(scene);
+    Obiettivi.carica(scene, NOME);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
     assets.paesaggio = PP.assets.image.load(scene, PAESAGGIO);
     assets.primo_piano = PP.assets.image.load(scene, PRIMO_PIANO);
@@ -124,6 +127,7 @@ function create(scene) {
     Hud.visualizza_HUD(scene);
     crea_sfondo(scene);
     crea_paesaggio(scene);
+    Obiettivi.crea(scene, NOME);
     const pavimento = crea_pavimento(scene);
     const bordi = crea_bordi(scene);
     const porte = crea_porte(scene);
@@ -134,13 +138,14 @@ function create(scene) {
 }
 
 function update(scene) {
-    Hud.aggiorna_HUD(scene);
     Parallasse.aggiorna_parallasse(scene);
     PP.game_state.set_variable("GoodyXstanza", goody.geometry.x);
     PP.game_state.set_variable("GoodyDirezione", goody.direzione);
     PP.game_state.set_variable("stanzaPreSwap", NOME);
     Goody.aggiorna(scene, goody, DESTINAZIONE_OCCHIALI);
     Porte.gestisci_interazione_porta(scene, goody);
+    Obiettivi.aggiorna(scene);
+    Hud.aggiorna_HUD(scene);
 }
 
 function destroy(scene) {

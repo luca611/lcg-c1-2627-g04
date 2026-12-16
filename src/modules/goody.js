@@ -1,4 +1,6 @@
 import * as Camera from "./camera.js";
+import * as Hud from "./hud.js";
+import * as Scelta from "./scelta.js";
 import { TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_INTERAZIONE, TASTO_OCCHIALI } from "../utils/tasti.js";
 
 const PERCORSO_SPRITE = "./resources/imgs/personaggio/goody.png";
@@ -219,6 +221,7 @@ export function metti_occhiali(scene, player, destinazione) {
     if (!destinazione) return;
 
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_OCCHIALI)) {
+        PP.game_state.set_variable("G_Premuto", true);
         riproduci_animazione(player, ANIM_INTERAGISCE_NOME);
         PP.scenes.start(destinazione);
     }
@@ -248,7 +251,18 @@ function finisci_interazione(scene) {
     giocatore_in_interazione.funzione_dopo_interazione(scene);
 }
 
+export function resta_fermo(scene, player) {
+    PP.physics.set_acceleration_x(player, 0);
+    PP.physics.set_velocity_x(player, 0);
+    aggiorna_fisica(scene, player);
+    anima(scene, player);
+}
+
 export function aggiorna(scene, player, destinazione) {
+    if (Hud.dialogo_attivo() || Scelta.attiva()) {
+        resta_fermo(scene, player);
+        return;
+    }
     muovi(scene, player);
     salta(scene, player);
     aggiorna_fisica(scene, player);

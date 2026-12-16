@@ -1,9 +1,11 @@
 import * as Goody from "./goody.js";
+import * as Hud from "./hud.js";
+import * as Scelta from "./scelta.js";
 
-const IMMAGINE_MARKER = "./resources/Hud/stato/tasto_e.png"; // 50x50
-const MARKER_Z_INDEX = 50; // sopra il mondo di gioco, sotto la HUD
+const IMMAGINE_MARKER = "./resources/Hud/stato/tasto_e.png"; 
+const MARKER_Z_INDEX = 50;
 const PIVOT_CENTRO = 0.5;
-const FRAME_TOLLERANZA = 3; // frame in cui l'oggetto resta valido anche se la fisica non segnala la sovrapposizione
+const FRAME_TOLLERANZA = 3;
 
 const COLORE_INTERAGIBILE = "0xFFFFFF";
 const ALPHA_INTERAGIBILE = 0;
@@ -19,12 +21,6 @@ export function carica(scene) {
     img_marker = PP.assets.image.load(scene, IMMAGINE_MARKER);
 }
 
-/*
-    un interagibile e' un rettangolo invisibile con:
-    - attiva: se false e' come se non ci fosse (nessun marker, nessuna azione)
-    - azione: funzione chiamata come azione(scene, interagibile) dopo l'interazione
-    x e y sono il centro del rettangolo
-*/
 export function crea(scene, x, y, larghezza, altezza, azione, attiva) {
     const interagibile = PP.shapes.rectangle_add(scene, x, y, larghezza, altezza, COLORE_INTERAGIBILE, ALPHA_INTERAGIBILE);
     PP.physics.add(scene, interagibile, PP.physics.type.STATIC);
@@ -41,6 +37,12 @@ export function attiva_rilevamento(scene, player, interagibili) {
         PP.physics.add_overlap_f(scene, player, interagibile, segna_sovrapposto);
     }
     crea_marker(scene);
+}
+
+export function aggiungi_rilevamento(scene, player, interagibili) {
+    for (let interagibile of interagibili) {
+        PP.physics.add_overlap_f(scene, player, interagibile, segna_sovrapposto);
+    }
 }
 
 function segna_sovrapposto(scene, giocatore, interagibile) {
@@ -70,12 +72,14 @@ export function gestisci(scene, player) {
         frame_senza_sovrapposizione = frame_senza_sovrapposizione + 1;
         if (frame_senza_sovrapposizione > FRAME_TOLLERANZA) interagibile_vicino = null;
     }
+    if (interagibile_vicino && !interagibile_vicino.attiva) interagibile_vicino = null;
     interagibile_sovrapposto = null;
 
     const interagibile = interagibile_vicino;
 
     marker.visibility.hidden = true;
     if (!interagibile) return;
+    if (Hud.dialogo_attivo() || Scelta.attiva()) return;
 
     if (!player.interagendo) {
         marker.geometry.x = interagibile.geometry.x;

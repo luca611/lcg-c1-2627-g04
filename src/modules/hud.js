@@ -22,7 +22,7 @@ const IMMAGINE_PULSANTE_SUCCESSIVA = "./resources/Hud/menu/pulsante_pagina_succe
 export const LARGHEZZA_SCHERMO = 1280;
 export const ALTEZZA_SCHERMO = 720;
 export const HUD_Z_INDEX = 100;
-const BORDO_Z_INDEX = HUD_Z_INDEX - 1; // livello piu' basso della HUD, sopra il mondo di gioco
+const BORDO_Z_INDEX = HUD_Z_INDEX - 1;
 
 const BOX_MARGINE = 24;
 const BOX_ALTEZZA = 200;
@@ -67,6 +67,13 @@ const DEFINIZIONE_TASTI = {
     G: { etichetta: "G", codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO }
 };
 
+const OBIETTIVO_MARGINE = 20;
+const OBIETTIVO_DIMENSIONE = 24;
+const OBIETTIVO_COLORE = "0x3B1F33";
+const OBIETTIVO_SFONDO = "0xF3E9DC";
+const OBIETTIVO_PREFISSO = " Obiettivo: ";
+const OBIETTIVO_SUFFISSO = " ";
+
 const SCENA_HOME = "schermata_home";
 const SCENA_GIOCO = "tutorial";
 const SCENA_STORIA = "storia";
@@ -103,10 +110,10 @@ const VITA_LATO = 40;
 const OGGETTO_LARGHEZZA = 50;
 const OGGETTO_ALTEZZA = 90;
 
-const SPRITESHEET_CONSAPEVOLEZZA = "./resources/Hud/stato/consapevolezza.png"; // 6 frame 70x70, livelli 0-5
-const SPRITESHEET_VITE = "./resources/Hud/stato/vite.png"; // 2 frame 40x40: 0 = attiva, 1 = persa
-const IMMAGINE_PAUSA = "./resources/Hud/stato/pausa.png"; // 50x90
-const IMMAGINE_COMANDI = "./resources/Hud/stato/comandi.png"; // 50x90
+const SPRITESHEET_CONSAPEVOLEZZA = "./resources/Hud/stato/consapevolezza.png"; 
+const SPRITESHEET_VITE = "./resources/Hud/stato/vite.png"; 
+const IMMAGINE_PAUSA = "./resources/Hud/stato/pausa.png";
+const IMMAGINE_COMANDI = "./resources/Hud/stato/comandi.png"; 
 
 const FRAME_VITA_ATTIVA = 0;
 const FRAME_VITA_PERSA = 1;
@@ -145,6 +152,7 @@ let indicatori = null;
 let box = null;
 let dialogo = null;
 let hint = null;
+let testo_obiettivo = null;
 
 export function rendi_fisso(oggetto) {
     oggetto.tile_geometry.scroll_factor_x = 0;
@@ -202,6 +210,7 @@ export function visualizza_HUD(scene) {
     crea_layer_HUD(scene);
     crea_box_dialogo(scene);
     crea_hint(scene);
+    crea_obiettivo(scene);
 
     if (PP.game_state.get_variable(VARIABILE_VITE) === undefined) reimposta_progressi();
     crea_indicatori(scene);
@@ -304,7 +313,6 @@ function chiudi_dialogo(scene) {
     if (al_termine) al_termine(scene);
 }
 
-// va chiamata per ultima nell'update lo spazio che chiude il dialogo non deve far saltare nello stesso frame
 export function aggiorna_dialogo(scene) {
     if (dialogo === null) return;
 
@@ -395,6 +403,7 @@ export function nascondi_hint() {
 
 export function hint_completato() {
     for (const tasto of hint.tasti_attivi) {
+        if (tasto.codice === TASTO_OCCHIALI && PP.game_state.get_variable("G_Premuto")) return true;
         if (!tasto.usato) return false;
     }
     return true;
@@ -414,6 +423,24 @@ function aggiorna_hint(scene) {
         tasto.cappuccio_fatto.visibility.hidden = !tasto.usato;
         tasto.etichetta.visibility.hidden = false;
     }
+}
+
+
+// ===================== OBIETTIVO =====================
+
+function crea_obiettivo(scene) {
+    testo_obiettivo = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO - OBIETTIVO_MARGINE, OBIETTIVO_MARGINE, "", OBIETTIVO_DIMENSIONE, FONT, "bold", OBIETTIVO_COLORE, OBIETTIVO_SFONDO, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_a_HUD(testo_obiettivo);
+    testo_obiettivo.visibility.hidden = true;
+}
+
+export function mostra_obiettivo(testo) {
+    PP.shapes.text_change(testo_obiettivo, OBIETTIVO_PREFISSO + testo + OBIETTIVO_SUFFISSO);
+    testo_obiettivo.visibility.hidden = false;
+}
+
+export function nascondi_obiettivo() {
+    testo_obiettivo.visibility.hidden = true;
 }
 
 
