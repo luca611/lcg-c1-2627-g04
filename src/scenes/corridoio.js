@@ -4,6 +4,7 @@ import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
 import * as Hud from "../modules/hud.js";
 import * as Obiettivi from "../modules/obiettivi.js";
+import * as Corridoi from "../modules/corridoi.js";
 
 const ALTEZZA_SCHERMO = 720;
 const LARGHEZZA_SCHERMO = 1280;
@@ -27,16 +28,16 @@ const BORDO_DESTRO_X = LARGHEZZA_MONDO-320;
 const PUO_SALTARE = false;
 const DESTINAZIONE_OCCHIALI = "corridoioBN";
 
-const PORTA_1_X = 150;
+const PORTA_1_X = Corridoi.PORTE_COLORI_X[0];
 const PORTA_1_DESTINAZIONE = "stanza";
 const PORTA_1_ATTIVA = true;
-const PORTA_2_X = 560;
+const PORTA_2_X = Corridoi.PORTE_COLORI_X[1];
 const PORTA_2_DESTINAZIONE = "stanza_bimba";
 const PORTA_2_ATTIVA = true;
-const PORTA_3_X = 1060;
+const PORTA_3_X = Corridoi.PORTE_COLORI_X[2];
 const PORTA_3_DESTINAZIONE = "stanza_goody";
 const PORTA_3_ATTIVA = true;
-const PORTA_4_X = 1490;
+const PORTA_4_X = Corridoi.PORTE_COLORI_X[3];
 const PORTA_4_DESTINAZIONE = "salotto";
 const PORTA_4_ATTIVA = true;
 
@@ -91,6 +92,9 @@ function crea_giocatore(scene, pavimento, porte, bordi) {
                 goody_spawn_x = PORTA_2_X;
                 goody_spawn_direzione = -1;
                 break;
+            case "corridoioBN":
+                goody_spawn_x = Corridoi.PORTE_COLORI_X[Corridoi.ultima_porta(1) - 1];
+                break;
             default:
                 goody_spawn_x = 150;
         }
@@ -101,6 +105,8 @@ function crea_giocatore(scene, pavimento, porte, bordi) {
         goody_spawn_x = spawn.x;
         goody_spawn_direzione = spawn.direzione;
     }
+
+    Corridoi.imposta_ultima_porta(Corridoi.porta_piu_vicina(goody_spawn_x));
 
     goody = Goody.inizializza(scene, goody_spawn_x, PAVIMENTO_Y, PUO_SALTARE, goody_spawn_direzione);
     PP.physics.add_collider(scene, goody, pavimento);

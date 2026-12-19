@@ -41,10 +41,7 @@ function crea_giocatore(scene, bordi) {
 function riporta_allo_spawn_se_caduto() {
     if (goody.geometry.y < ALTEZZA_MONDO - MARGINE_CADUTA) return;
     Hud.perdi_vita();
-    goody.geometry.x = SPAWN_X;
-    goody.geometry.y = SPAWN_Y;
-    PP.physics.set_velocity_x(goody, 0);
-    PP.physics.set_velocity_y(goody, 0);
+    Goody.teletrasporta(goody, SPAWN_X, SPAWN_Y);
 }
 
 function aggiorna_goody(scene) {

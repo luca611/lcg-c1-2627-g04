@@ -5,6 +5,7 @@ import * as Hud from "../modules/hud.js";
 import * as Obiettivi from "../modules/obiettivi.js";
 import { PIATTAFORME } from "../utils/posizione_piattaforme.js";
 import * as Porte from "../modules/porte.js";
+import * as Corridoi from "../modules/corridoi.js";
 
 const NOME = "corridoioBN";
 
@@ -14,25 +15,23 @@ const ALTEZZA_MONDO = 4500;
 const PUO_SALTARE = true;
 const DESTINAZIONE_OCCHIALI = "corridoio";
 
-const SPAWN_X = 11169;
-const SPAWN_Y = 983;
-const SPAWN_DIREZIONE = 1;
+const PORTA_PREDEFINITA = 4;
 const MARGINE_CADUTA = 10;
 
-const PORTA_1_X = 629;
-const PORTA_1_Y = 2876;
+const PORTA_1_X = Corridoi.PORTE_BN[0].x;
+const PORTA_1_Y = Corridoi.PORTE_BN[0].y;
 const PORTA_1_DESTINAZIONE = "stanzaBN";
 const PORTA_1_ATTIVA = true;
-const PORTA_2_X = 5913;
-const PORTA_2_Y = 1683;
+const PORTA_2_X = Corridoi.PORTE_BN[1].x;
+const PORTA_2_Y = Corridoi.PORTE_BN[1].y;
 const PORTA_2_DESTINAZIONE = "stanza_bimbaBN";
 const PORTA_2_ATTIVA = true;
-const PORTA_3_X = 8707;
-const PORTA_3_Y = 2861;
+const PORTA_3_X = Corridoi.PORTE_BN[2].x;
+const PORTA_3_Y = Corridoi.PORTE_BN[2].y;
 const PORTA_3_DESTINAZIONE = "stanza_goodyBN";
 const PORTA_3_ATTIVA = true;
-const PORTA_4_X = 11119;
-const PORTA_4_Y = 983;
+const PORTA_4_X = Corridoi.PORTE_BN[3].x;
+const PORTA_4_Y = Corridoi.PORTE_BN[3].y;
 const PORTA_4_DESTINAZIONE = "salottoBN";
 const PORTA_4_ATTIVA = true;
 
@@ -47,9 +46,13 @@ function imposta_mondo(scene) {
 }
 function crea_porte(scene) {
     const porta1 = Porte.crea(scene, PORTA_1_X, PORTA_1_Y, PORTA_1_DESTINAZIONE, PORTA_1_ATTIVA);
+    porta1.numero = 1;
     const porta2 = Porte.crea(scene, PORTA_2_X, PORTA_2_Y, PORTA_2_DESTINAZIONE, PORTA_2_ATTIVA);
+    porta2.numero = 2;
     const porta3 = Porte.crea(scene, PORTA_3_X, PORTA_3_Y, PORTA_3_DESTINAZIONE, PORTA_3_ATTIVA);
+    porta3.numero = 3;
     const porta4 = Porte.crea(scene, PORTA_4_X, PORTA_4_Y, PORTA_4_DESTINAZIONE, PORTA_4_ATTIVA);
+    porta4.numero = 4;
     return [porta1, porta2, porta3, porta4];
 }
 
@@ -57,42 +60,35 @@ function crea_piattaforme(scene) {
     return Piattaforme.crea_piattaforme(scene, PIATTAFORME);
 }
 
-function crea_giocatore(scene,porte) {
-    let goody_spawn_x = null;
-    let goody_spawn_y = null;
+function porta_di_ingresso() {
+    const precedente = PP.game_state.get_variable("stanzaPreSwap");
+    if (precedente === "stanzaBN") return 1;
+    if (precedente === "stanza_bimbaBN") return 2;
+    if (precedente === "stanza_goodyBN") return 3;
+    if (precedente === "corridoio") return Corridoi.porta_piu_vicina(PP.game_state.get_variable("GoodyXstanza"));
+    return PORTA_PREDEFINITA;
+}
+
+function segna_porta_toccata(scene, giocatore, porta) {
+    Corridoi.imposta_ultima_porta(porta.numero);
+}
+
+function crea_giocatore(scene, porte) {
+    const numero_porta = porta_di_ingresso();
+    const porta_ingresso = Corridoi.PORTE_BN[numero_porta - 1];
+
     let goody_spawn_direzione = 1;
-
-    if(!PP.game_state.get_variable("stanzaPreSwap")){
-        goody_spawn_x = PORTA_4_X;
-        goody_spawn_y = PORTA_4_Y;
+    if (numero_porta < PORTA_PREDEFINITA && PP.game_state.get_variable("stanzaPreSwap") !== "corridoio") {
+        goody_spawn_direzione = -1;
     }
-    else{
-        switch(PP.game_state.get_variable("stanzaPreSwap")){
-            case "stanzaBN":
-                goody_spawn_x = PORTA_1_X;
-                goody_spawn_y = PORTA_1_Y;
-                goody_spawn_direzione = -1;
-                break;
-            case "stanza_goodyBN":
-                goody_spawn_x = PORTA_3_X;
-                goody_spawn_y = PORTA_3_Y;
-                goody_spawn_direzione = -1;
-                break;
-            case "stanza_bimbaBN":
-                goody_spawn_x = PORTA_2_X;
-                goody_spawn_y = PORTA_2_Y;
-                goody_spawn_direzione = -1;
-                break;
-            default:
-                goody_spawn_x = PORTA_4_X;
-                goody_spawn_y = PORTA_4_Y;
 
-        }
-    }
-    console.log(goody_spawn_x + "y:" +goody_spawn_y)
-    goody = Goody.inizializza(scene, goody_spawn_x, goody_spawn_y, PUO_SALTARE, goody_spawn_direzione);
+    Corridoi.imposta_ultima_porta(numero_porta);
+    goody = Goody.inizializza(scene, porta_ingresso.x, porta_ingresso.y, PUO_SALTARE, goody_spawn_direzione);
     Piattaforme.attiva_triggers_piattaforme(scene, goody, piattaforme);
     Porte.attiva_rilevamento_porte(scene, goody, porte);
+    for (const porta of porte) {
+        PP.physics.add_overlap_f(scene, goody, porta, segna_porta_toccata);
+    }
 }
 
 function imposta_camera(scene) {
@@ -102,10 +98,8 @@ function imposta_camera(scene) {
 function riporta_allo_spawn_se_caduto() {
     if (goody.geometry.y < ALTEZZA_MONDO - MARGINE_CADUTA) return;
     Hud.perdi_vita();
-    goody.geometry.x = SPAWN_X;
-    goody.geometry.y = SPAWN_Y;
-    PP.physics.set_velocity_x(goody, 0);
-    PP.physics.set_velocity_y(goody, 0);
+    const porta = Corridoi.PORTE_BN[Corridoi.ultima_porta(PORTA_PREDEFINITA) - 1];
+    Goody.teletrasporta(goody, porta.x, porta.y);
 }
 
 function preload(scene) {
@@ -129,7 +123,7 @@ function create(scene) {
 }
 
 function update(scene) {
-    console.log(goody.lanciato_da_molla);
+    PP.game_state.set_variable("stanzaPreSwap", NOME);
     Piattaforme.aggiorna(scene, goody, piattaforme);
     Goody.aggiorna(scene, goody, DESTINAZIONE_OCCHIALI);
     riporta_allo_spawn_se_caduto();

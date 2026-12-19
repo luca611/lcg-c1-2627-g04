@@ -26,6 +26,7 @@ const TAGLIO_SALTO = 0.5;
 const VELOCITA_CADUTA_MAX = 900;
 
 const DURATA_INTERAZIONE_MS = 250;
+const TELETRASPORTO_SOLLEVAMENTO = 1;
 
 const ANIMAZIONE_INFINITA = -1;
 const FRAME_RATE_ANIMAZIONI = 20;
@@ -219,6 +220,7 @@ export function aggiorna_fisica(scene, player) {
 
 export function metti_occhiali(scene, player, destinazione) {
     if (!destinazione) return;
+    if (!sta_a_terra(player)) return;
 
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_OCCHIALI)) {
         PP.game_state.set_variable("G_Premuto", true);
@@ -249,6 +251,22 @@ export function interagisci(scene, player, funzione) {
 function finisci_interazione(scene) {
     giocatore_in_interazione.interagendo = false;
     giocatore_in_interazione.funzione_dopo_interazione(scene);
+}
+
+/* Nota: Allora credo che il problema fosse una questione di ordine, non era proprio così,
+        Quello che penso è che il teletrasporto avvenga a metà di un frame e non ho la piu'
+        pallida idea di come far aspettare la fine del frame per testqre questa cosa, potrei
+        mettere un timer ma non so mi sembra una toppa, mettere un piccolo sollevamento fa il suo.
+*/
+export function teletrasporta(player, x, y) {
+    player.geometry.x = x;
+    player.geometry.y = y - TELETRASPORTO_SOLLEVAMENTO;
+    PP.physics.set_velocity_x(player, 0);
+    PP.physics.set_velocity_y(player, 0);
+    PP.physics.set_acceleration_x(player, 0);
+    player.piattaforma_agganciata = null;
+    player.lanciato_da_molla = false;
+    PP.physics.set_allow_gravity(player, true);
 }
 
 export function resta_fermo(scene, player) {

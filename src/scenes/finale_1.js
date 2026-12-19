@@ -9,7 +9,6 @@ const ALTEZZA_SCHERMO = 720;
 const SFONDO_COLORE = "0x000000";
 const SFONDO_ALPHA = 1;
 
-const FONT = "Arial";
 const TITOLO_TESTO = "finale 1";
 const TITOLO_DIMENSIONE = 96;
 const TITOLO_COLORE = "0xFFFFFF";
@@ -27,8 +26,8 @@ function preload(scene) {
 
 function create(scene) {
     PP.shapes.rectangle_add(scene, LARGHEZZA_SCHERMO / 2, ALTEZZA_SCHERMO / 2, LARGHEZZA_SCHERMO, ALTEZZA_SCHERMO, SFONDO_COLORE, SFONDO_ALPHA);
-    PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, TITOLO_Y, TITOLO_TESTO, TITOLO_DIMENSIONE, FONT, "bold", TITOLO_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
-    PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, ISTRUZIONE_Y, ISTRUZIONE_TESTO, ISTRUZIONE_DIMENSIONE, FONT, "normal", ISTRUZIONE_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
+    PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, TITOLO_Y, TITOLO_TESTO, TITOLO_DIMENSIONE, Hud.FONT, "normal", TITOLO_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
+    PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, ISTRUZIONE_Y, ISTRUZIONE_TESTO, ISTRUZIONE_DIMENSIONE, Hud.FONT, "normal", ISTRUZIONE_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
 }
 
 function update(scene) {

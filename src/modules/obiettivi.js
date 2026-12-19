@@ -16,6 +16,7 @@ const VALORI_PREDEFINITI = {
     tasti: [],
     zona: null,
     sblocca: [],
+    consapevolezza: false,
     dialogo: null,
     ritardo_chiusura_ms: 0,
     chiusura: null,
@@ -255,12 +256,14 @@ function aggiorna_stato_obiettivi(scene) {
     }
 
     if (corrente >= OBIETTIVI.length) {
+        Hud.imposta_consapevolezza_illuminata(false);
         Hud.nascondi_obiettivo();
         Hud.nascondi_hint();
         return;
     }
 
     const obiettivo = OBIETTIVI[corrente];
+    Hud.imposta_consapevolezza_illuminata(obiettivo.consapevolezza);
     Hud.mostra_obiettivo(obiettivo.testo);
     if (obiettivo.tasti.length > 0) {
         Hud.mostra_hint(obiettivo.testo, obiettivo.tasti);

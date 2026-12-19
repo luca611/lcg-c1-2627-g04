@@ -1,20 +1,31 @@
 import { LATO_SINISTRA, RITRATTI } from "../utils/dialoghi.js";
-import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIALI, TASTO_FRECCIA_DESTRA, TASTO_PROVA_CONSAPEVOLEZZA_SU, TASTO_PROVA_CONSAPEVOLEZZA_GIU, TASTO_PROVA_VITA_SU } from "../utils/tasti.js";
+import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIALI, TASTO_FRECCIA_DESTRA, TASTO_PROVA_CONSAPEVOLEZZA_SU, TASTO_PROVA_CONSAPEVOLEZZA_GIU, TASTO_PROVA_VITA_SU, TASTO_PROVA_ILLUMINATA } from "../utils/tasti.js";
 
 const ANNERIMENTO_BORDO = "./resources/Hud/BordoAnnerito.png";
 
 const IMMAGINE_SFONDO_TESTO = "./resources/Hud/dialoghi/sfondo_testo.png";
 const IMMAGINE_SFONDO_NOME = "./resources/Hud/dialoghi/sfondo_nome.png";
 const IMMAGINE_SFONDO_HINT = "./resources/Hud/dialoghi/sfondo_hint.png";
-const IMMAGINE_TASTO_NORMALE = "./resources/Hud/dialoghi/tasto_normale.png";
-const IMMAGINE_TASTO_FATTO = "./resources/Hud/dialoghi/tasto_fatto.png";
-const IMMAGINE_TASTO_SPAZIO_NORMALE = "./resources/Hud/dialoghi/tasto_spazio_normale.png";
-const IMMAGINE_TASTO_SPAZIO_FATTO = "./resources/Hud/dialoghi/tasto_spazio_fatto.png";
+const IMMAGINE_INDICATORE_SPAZIO = "./resources/Hud/dialoghi/indicatore_spazio.png";
+
+const IMMAGINE_TASTO_A = "./resources/Hud/pulsanti/tasto_a.png";
+const IMMAGINE_TASTO_A_OK = "./resources/Hud/pulsanti/tasto_a_ok.png";
+const IMMAGINE_TASTO_D = "./resources/Hud/pulsanti/tasto_d.png";
+const IMMAGINE_TASTO_D_OK = "./resources/Hud/pulsanti/tasto_d_ok.png";
+const IMMAGINE_TASTO_SPAZIO = "./resources/Hud/pulsanti/tasto_spazio.png";
+const IMMAGINE_TASTO_SPAZIO_OK = "./resources/Hud/pulsanti/tasto_spazio_premuto.png";
+const IMMAGINE_TASTO_FRECCIA_DESTRA = "./resources/Hud/pulsanti/tasto_fd.png";
+const IMMAGINE_TASTO_FRECCIA_DESTRA_OK = "./resources/Hud/pulsanti/tasto_fd.png";
+const IMMAGINE_TASTO_G = "./resources/Hud/pulsanti/tasto_g.png";
+const IMMAGINE_TASTO_G_OK = "./resources/Hud/pulsanti/tasto_g_ok.png";
 
 const IMMAGINE_LOGO_MENU = "./resources/Hud/menu/logo.png";
 const IMMAGINE_PULSANTE_GIOCA = "./resources/Hud/menu/pulsante_gioca.png";
+const IMMAGINE_PULSANTE_GIOCA_OVER = "./resources/Hud/menu/pulsante_gioca_over.png";
 const IMMAGINE_PULSANTE_STORIA = "./resources/Hud/menu/pulsante_storia.png";
+const IMMAGINE_PULSANTE_STORIA_OVER = "./resources/Hud/menu/pulsante_storia_over.png";
 const IMMAGINE_PULSANTE_CREDITS = "./resources/Hud/menu/pulsante_credits.png";
+const IMMAGINE_PULSANTE_CREDITS_OVER = "./resources/Hud/menu/pulsante_crediti_over.png";
 const IMMAGINE_PULSANTE_INDIETRO = "./resources/Hud/menu/pulsante_indietro.png";
 const IMMAGINE_PULSANTE_PRECEDENTE = "./resources/Hud/menu/pulsante_pagina_precedente.png";
 const IMMAGINE_PULSANTE_SUCCESSIVA = "./resources/Hud/menu/pulsante_pagina_successiva.png";
@@ -30,21 +41,16 @@ const RITRATTO_LATO = 200;
 const SPAZIO_RITRATTO_TESTO = 10;
 const BOX_TESTO_LARGHEZZA = LARGHEZZA_SCHERMO - BOX_MARGINE * 2 - RITRATTO_LATO - SPAZIO_RITRATTO_TESTO;
 
-const FONT = "Arial";
+export const FONT = "Alasassy";
 const TESTO_DIMENSIONE = 26;
-const TESTO_COLORE = "0xFFFFFF";
+const TESTO_COLORE = "0x47233D";
 const TESTO_PADDING = 28;
 
 const NOME_ALTEZZA = 40;
 const NOME_DIMENSIONE = 24;
 const NOME_COLORE = "0xFFFFFF";
 
-const INDICATORE_DIMENSIONE = 18;
-const INDICATORE_COLORE = "0x3B1F33";
-const INDICATORE_SFONDO = "0xF3E9DC";
-const INDICATORE_MARGINE = 14;
-const INDICATORE_TESTO = " Premi SPAZIO per continuare ";
-const INDICATORE_PERIODO_LAMPEGGIO = 30;
+const INDICATORE_MARGINE = 34;
 
 const HINT_LARGHEZZA = 520;
 const HINT_ALTEZZA = 140;
@@ -52,19 +58,18 @@ const HINT_PADDING = 16;
 const HINT_SUGGERIMENTO_DIMENSIONE = 22;
 const HINT_SUGGERIMENTO_COLORE = "0xFFFFFF";
 
-const TASTO_LARGHEZZA = 70;
+const TASTO_LARGHEZZA = 50;
 const TASTO_ALTEZZA = 70;
 const TASTO_SPAZIO_LARGHEZZA = 260;
 const TASTI_DISTANZA = 24;
-const TASTO_ETICHETTA_DIMENSIONE = 30;
-const TASTO_ETICHETTA_COLORE = "0x3B1F33";
 
+// ripetuto: true = l'immagine "ok" si vede solo mentre il tasto e' premuto
 const DEFINIZIONE_TASTI = {
-    A: { etichetta: "A", codice: TASTO_SINISTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
-    D: { etichetta: "D", codice: TASTO_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
-    SPAZIO: { etichetta: "SPAZIO", codice: TASTO_SALTO, larghezza: TASTO_SPAZIO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_SPAZIO_NORMALE, immagine_fatto: IMMAGINE_TASTO_SPAZIO_FATTO },
-    DESTRA: { etichetta: "→", codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO },
-    G: { etichetta: "G", codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_NORMALE, immagine_fatto: IMMAGINE_TASTO_FATTO }
+    A: { codice: TASTO_SINISTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_A, immagine_fatto: IMMAGINE_TASTO_A_OK, ripetuto: false },
+    D: { codice: TASTO_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_D, immagine_fatto: IMMAGINE_TASTO_D_OK, ripetuto: false },
+    SPAZIO: { codice: TASTO_SALTO, larghezza: TASTO_SPAZIO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_SPAZIO, immagine_fatto: IMMAGINE_TASTO_SPAZIO_OK, ripetuto: true },
+    DESTRA: { codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_FRECCIA_DESTRA, immagine_fatto: IMMAGINE_TASTO_FRECCIA_DESTRA_OK, ripetuto: false },
+    G: { codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_G, immagine_fatto: IMMAGINE_TASTO_G_OK, ripetuto: false }
 };
 
 const OBIETTIVO_MARGINE = 20;
@@ -99,6 +104,7 @@ const NAVIGAZIONE_MARGINE = 20;
 
 const VARIABILE_CONSAPEVOLEZZA = "consapevolezza";
 const VARIABILE_VITE = "vite";
+const VARIABILE_CONSAPEVOLEZZA_ILLUMINATA = "consapevolezza_illuminata";
 const CONSAPEVOLEZZA_MINIMA = 0;
 const CONSAPEVOLEZZA_MASSIMA = 5;
 const VITE_MASSIME = 3;
@@ -110,7 +116,8 @@ const VITA_LATO = 40;
 const OGGETTO_LARGHEZZA = 50;
 const OGGETTO_ALTEZZA = 90;
 
-const SPRITESHEET_CONSAPEVOLEZZA = "./resources/Hud/stato/consapevolezza.png"; 
+const SPRITESHEET_CONSAPEVOLEZZA = "./resources/Hud/stato/consapevolezza.png";
+const SPRITESHEET_CONSAPEVOLEZZA_ILLUMINATA = "./resources/Hud/stato/consapevolezza_illuminato.png";
 const SPRITESHEET_VITE = "./resources/Hud/stato/vite.png"; 
 const IMMAGINE_PAUSA = "./resources/Hud/stato/pausa.png";
 const IMMAGINE_COMANDI = "./resources/Hud/stato/comandi.png"; 
@@ -119,6 +126,7 @@ const FRAME_VITA_ATTIVA = 0;
 const FRAME_VITA_PERSA = 1;
 const FRAME_RATE_STATO = 1;
 const ANIM_CONSAPEVOLEZZA = "hud_consapevolezza_";
+const ANIM_CONSAPEVOLEZZA_ILLUMINATA = "hud_consapevolezza_illuminata_";
 const ANIM_VITA_ATTIVA = "hud_vita_attiva";
 const ANIM_VITA_PERSA = "hud_vita_persa";
 
@@ -131,11 +139,16 @@ let img_ritratti = {};
 let img_sfondo_testo;
 let img_sfondo_nome;
 let img_sfondo_hint;
+let img_indicatore_spazio;
 let img_tasti = {};
 let img_logo_menu;
 let img_pulsante_gioca;
+let img_pulsante_gioca_over;
 let img_pulsante_storia;
+let img_pulsante_storia_over;
 let img_pulsante_credits;
+let img_pulsante_credits_over;
+let pulsanti_menu = [];
 let img_pulsante_indietro;
 let img_pulsante_precedente;
 let img_pulsante_successiva;
@@ -144,6 +157,7 @@ let layer_hud;
 let elementi_hud = [];
 
 let spritesheet_consapevolezza;
+let spritesheet_consapevolezza_illuminata;
 let spritesheet_vite;
 let img_pausa;
 let img_comandi;
@@ -169,6 +183,7 @@ export function inizializza_HUD(scene) {
     img_sfondo_testo = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO);
     img_sfondo_nome = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME);
     img_sfondo_hint = PP.assets.image.load(scene, IMMAGINE_SFONDO_HINT);
+    img_indicatore_spazio = PP.assets.image.load(scene, IMMAGINE_INDICATORE_SPAZIO);
 
     img_tasti = {};
     for (const id in DEFINIZIONE_TASTI) {
@@ -179,6 +194,7 @@ export function inizializza_HUD(scene) {
     }
 
     spritesheet_consapevolezza = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_CONSAPEVOLEZZA, CONSAPEVOLEZZA_LATO, CONSAPEVOLEZZA_LATO);
+    spritesheet_consapevolezza_illuminata = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_CONSAPEVOLEZZA_ILLUMINATA, CONSAPEVOLEZZA_LATO, CONSAPEVOLEZZA_LATO);
     spritesheet_vite = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_VITE, VITA_LATO, VITA_LATO);
     img_pausa = PP.assets.image.load(scene, IMMAGINE_PAUSA);
     img_comandi = PP.assets.image.load(scene, IMMAGINE_COMANDI);
@@ -234,9 +250,9 @@ function crea_box_dialogo(scene) {
 
     box.sfondo_testo = PP.assets.image.add(scene, img_sfondo_testo, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.sfondo_nome = PP.assets.image.add(scene, img_sfondo_nome, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
-    box.nome = PP.shapes.text_styled_add(scene, 0, 0, "", NOME_DIMENSIONE, FONT, "bold", NOME_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
+    box.nome = PP.shapes.text_styled_add(scene, 0, 0, "", NOME_DIMENSIONE, FONT, "normal", NOME_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
     box.testo = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
-    box.indicatore = PP.shapes.text_styled_add(scene, 0, 0, INDICATORE_TESTO, INDICATORE_DIMENSIONE, FONT, "bold", INDICATORE_COLORE, INDICATORE_SFONDO, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
+    box.indicatore = PP.assets.image.add(scene, img_indicatore_spazio, 0, 0, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
 
     box.parti_fisse = [box.sfondo_testo, box.sfondo_nome, box.nome, box.testo, box.indicatore];
     for (const parte of box.parti_fisse) {
@@ -321,9 +337,6 @@ export function aggiorna_dialogo(scene) {
         return;
     }
 
-    const acceso = Math.floor(PP.game.time_frame_nr() / INDICATORE_PERIODO_LAMPEGGIO) % 2 === 0;
-    box.indicatore.visibility.hidden = !acceso;
-
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_CONTINUA)) {
         chiudi_dialogo(scene);
     }
@@ -332,13 +345,12 @@ export function aggiorna_dialogo(scene) {
 function crea_tasto(scene, id) {
     const definizione = DEFINIZIONE_TASTI[id];
 
-    const tasto = { codice: definizione.codice, larghezza: definizione.larghezza, usato: false };
+    const tasto = { codice: definizione.codice, larghezza: definizione.larghezza, ripetuto: definizione.ripetuto, usato: false };
 
     tasto.cappuccio = PP.assets.image.add(scene, img_tasti[id].normale, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
     tasto.cappuccio_fatto = PP.assets.image.add(scene, img_tasti[id].fatto, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
-    tasto.etichetta = PP.shapes.text_styled_add(scene, 0, 0, definizione.etichetta, TASTO_ETICHETTA_DIMENSIONE, FONT, "bold", TASTO_ETICHETTA_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
 
-    tasto.parti = [tasto.cappuccio, tasto.cappuccio_fatto, tasto.etichetta];
+    tasto.parti = [tasto.cappuccio, tasto.cappuccio_fatto];
     for (const parte of tasto.parti) {
         aggiungi_a_HUD(parte);
     }
@@ -354,7 +366,7 @@ function crea_hint(scene) {
     hint.sfondo = PP.assets.image.add(scene, img_sfondo_hint, x, y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     aggiungi_a_HUD(hint.sfondo);
 
-    hint.suggerimento = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, y + HINT_PADDING, "", HINT_SUGGERIMENTO_DIMENSIONE, FONT, "bold", HINT_SUGGERIMENTO_COLORE, null, PIVOT_CENTRO, PIVOT_ALTO_SINISTRA);
+    hint.suggerimento = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO / 2, y + HINT_PADDING, "", HINT_SUGGERIMENTO_DIMENSIONE, FONT, "normal", HINT_SUGGERIMENTO_COLORE, null, PIVOT_CENTRO, PIVOT_ALTO_SINISTRA);
     aggiungi_a_HUD(hint.suggerimento);
 
     for (const id in DEFINIZIONE_TASTI) {
@@ -417,11 +429,14 @@ function aggiorna_hint(scene) {
     hint.suggerimento.visibility.hidden = false;
 
     for (const tasto of hint.tasti_attivi) {
-        if (PP.interactive.kb.is_key_down(scene, tasto.codice)) tasto.usato = true;
+        const premuto = PP.interactive.kb.is_key_down(scene, tasto.codice);
+        if (premuto) tasto.usato = true;
 
-        tasto.cappuccio.visibility.hidden = tasto.usato;
-        tasto.cappuccio_fatto.visibility.hidden = !tasto.usato;
-        tasto.etichetta.visibility.hidden = false;
+        let mostra_fatto = tasto.usato;
+        if (tasto.ripetuto) mostra_fatto = premuto;
+
+        tasto.cappuccio.visibility.hidden = mostra_fatto;
+        tasto.cappuccio_fatto.visibility.hidden = !mostra_fatto;
     }
 }
 
@@ -429,7 +444,7 @@ function aggiorna_hint(scene) {
 // ===================== OBIETTIVO =====================
 
 function crea_obiettivo(scene) {
-    testo_obiettivo = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO - OBIETTIVO_MARGINE, OBIETTIVO_MARGINE, "", OBIETTIVO_DIMENSIONE, FONT, "bold", OBIETTIVO_COLORE, OBIETTIVO_SFONDO, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    testo_obiettivo = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO - OBIETTIVO_MARGINE, OBIETTIVO_MARGINE, "", OBIETTIVO_DIMENSIONE, FONT, "normal", OBIETTIVO_COLORE, OBIETTIVO_SFONDO, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
     aggiungi_a_HUD(testo_obiettivo);
     testo_obiettivo.visibility.hidden = true;
 }
@@ -449,6 +464,16 @@ export function nascondi_obiettivo() {
 export function reimposta_progressi() {
     PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA, CONSAPEVOLEZZA_MINIMA);
     PP.game_state.set_variable(VARIABILE_VITE, VITE_MASSIME);
+    PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA_ILLUMINATA, false);
+}
+
+export function imposta_consapevolezza_illuminata(illuminata) {
+    PP.game_state.set_variable(VARIABILE_CONSAPEVOLEZZA_ILLUMINATA, illuminata);
+}
+
+function inverti_consapevolezza_illuminata() {
+    const illuminata = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA_ILLUMINATA) === true;
+    imposta_consapevolezza_illuminata(!illuminata);
 }
 
 export function aumenta_consapevolezza() {
@@ -504,10 +529,13 @@ function crea_indicatori(scene) {
     indicatori = { consapevolezza_mostrata: -1, vite_mostrate: -1, vite: [] };
 
     indicatori.consapevolezza = PP.assets.sprite.add(scene, spritesheet_consapevolezza, consapevolezza_x, consapevolezza_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    indicatori.consapevolezza_illuminata = PP.assets.sprite.add(scene, spritesheet_consapevolezza_illuminata, consapevolezza_x, consapevolezza_y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     for (let livello = CONSAPEVOLEZZA_MINIMA; livello <= CONSAPEVOLEZZA_MASSIMA; livello++) {
         aggiungi_animazione_frame(scene, indicatori.consapevolezza, ANIM_CONSAPEVOLEZZA + livello, livello);
+        aggiungi_animazione_frame(scene, indicatori.consapevolezza_illuminata, ANIM_CONSAPEVOLEZZA_ILLUMINATA + livello, livello);
     }
     aggiungi_a_HUD(indicatori.consapevolezza);
+    aggiungi_a_HUD(indicatori.consapevolezza_illuminata);
 
     for (let i = 0; i < VITE_MASSIME; i++) {
         const x = vite_x + i * (VITA_LATO + STATO_SPAZIO);
@@ -530,8 +558,13 @@ function aggiorna_indicatori() {
     const livello = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA);
     if (livello !== indicatori.consapevolezza_mostrata) {
         PP.assets.sprite.animation_play(indicatori.consapevolezza, ANIM_CONSAPEVOLEZZA + livello);
+        PP.assets.sprite.animation_play(indicatori.consapevolezza_illuminata, ANIM_CONSAPEVOLEZZA_ILLUMINATA + livello);
         indicatori.consapevolezza_mostrata = livello;
     }
+
+    const illuminata = PP.game_state.get_variable(VARIABILE_CONSAPEVOLEZZA_ILLUMINATA) === true;
+    indicatori.consapevolezza.visibility.hidden = illuminata;
+    indicatori.consapevolezza_illuminata.visibility.hidden = !illuminata;
 
     const vite = PP.game_state.get_variable(VARIABILE_VITE);
     if (vite !== indicatori.vite_mostrate) {
@@ -549,6 +582,7 @@ function aggiorna_tasti_prova(scene) {
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_CONSAPEVOLEZZA_SU)) aumenta_consapevolezza();
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_CONSAPEVOLEZZA_GIU)) diminuisci_consapevolezza();
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_VITA_SU)) aggiungi_vita();
+    if (PP.interactive.kb.is_key_just_down(scene, TASTO_PROVA_ILLUMINATA)) inverti_consapevolezza_illuminata();
 }
 
 
@@ -557,8 +591,11 @@ function aggiorna_tasti_prova(scene) {
 export function carica_menu(scene) {
     img_logo_menu = PP.assets.image.load(scene, IMMAGINE_LOGO_MENU);
     img_pulsante_gioca = PP.assets.image.load(scene, IMMAGINE_PULSANTE_GIOCA);
+    img_pulsante_gioca_over = PP.assets.image.load(scene, IMMAGINE_PULSANTE_GIOCA_OVER);
     img_pulsante_storia = PP.assets.image.load(scene, IMMAGINE_PULSANTE_STORIA);
+    img_pulsante_storia_over = PP.assets.image.load(scene, IMMAGINE_PULSANTE_STORIA_OVER);
     img_pulsante_credits = PP.assets.image.load(scene, IMMAGINE_PULSANTE_CREDITS);
+    img_pulsante_credits_over = PP.assets.image.load(scene, IMMAGINE_PULSANTE_CREDITS_OVER);
 }
 
 export function crea_menu(scene) {
@@ -567,16 +604,59 @@ export function crea_menu(scene) {
     const logo = PP.assets.image.add(scene, img_logo_menu, MENU_X, MENU_LOGO_Y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
     aggiungi_a_HUD(logo);
 
-    crea_pulsante_menu(scene, img_pulsante_gioca, 0, avvia_gioco);
-    crea_pulsante_menu(scene, img_pulsante_storia, 1, avvia_storia);
-    crea_pulsante_menu(scene, img_pulsante_credits, 2, avvia_credits);
+    pulsanti_menu = [];
+    crea_pulsante_menu(scene, img_pulsante_gioca, img_pulsante_gioca_over, 0, avvia_gioco, entra_su_gioca, esci_da_gioca);
+    crea_pulsante_menu(scene, img_pulsante_storia, img_pulsante_storia_over, 1, avvia_storia, entra_su_storia, esci_da_storia);
+    crea_pulsante_menu(scene, img_pulsante_credits, img_pulsante_credits_over, 2, avvia_credits, entra_su_credits, esci_da_credits);
 }
 
-function crea_pulsante_menu(scene, immagine, posizione, azione) {
+function crea_pulsante_menu(scene, immagine, immagine_over, posizione, azione, quando_entra, quando_esce) {
     const y = MENU_PRIMO_PULSANTE_Y + posizione * (MENU_PULSANTE_ALTEZZA + MENU_SPAZIO_PULSANTI);
-    const pulsante = PP.assets.image.add(scene, immagine, MENU_X, y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
-    aggiungi_a_HUD(pulsante);
-    PP.interactive.mouse.add(pulsante, "pointerdown", azione);
+    const normale = PP.assets.image.add(scene, immagine, MENU_X, y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    const over = PP.assets.image.add(scene, immagine_over, MENU_X, y, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    over.visibility.hidden = true;
+    aggiungi_a_HUD(normale);
+    aggiungi_a_HUD(over);
+
+    PP.interactive.mouse.add(normale, "pointerover", quando_entra);
+    PP.interactive.mouse.add(normale, "pointerdown", azione);
+    PP.interactive.mouse.add(over, "pointerout", quando_esce);
+    PP.interactive.mouse.add(over, "pointerdown", azione);
+    pulsanti_menu.push({ normale: normale, over: over });
+}
+
+function mostra_over_menu(posizione) {
+    pulsanti_menu[posizione].normale.visibility.hidden = true;
+    pulsanti_menu[posizione].over.visibility.hidden = false;
+}
+
+function mostra_normale_menu(posizione) {
+    pulsanti_menu[posizione].normale.visibility.hidden = false;
+    pulsanti_menu[posizione].over.visibility.hidden = true;
+}
+
+function entra_su_gioca(scene) {
+    mostra_over_menu(0);
+}
+
+function esci_da_gioca(scene) {
+    mostra_normale_menu(0);
+}
+
+function entra_su_storia(scene) {
+    mostra_over_menu(1);
+}
+
+function esci_da_storia(scene) {
+    mostra_normale_menu(1);
+}
+
+function entra_su_credits(scene) {
+    mostra_over_menu(2);
+}
+
+function esci_da_credits(scene) {
+    mostra_normale_menu(2);
 }
 
 export function avvia_gioco(scene) {
@@ -605,7 +685,7 @@ export function crea_pulsante_indietro(scene) {
 
     const testo_x = INDIETRO_MARGINE + INDIETRO_LATO + INDIETRO_TESTO_SPAZIO;
     const testo_y = INDIETRO_MARGINE + INDIETRO_LATO / 2;
-    const testo = PP.shapes.text_styled_add(scene, testo_x, testo_y, INDIETRO_TESTO, INDIETRO_TESTO_DIMENSIONE, FONT, "bold", INDIETRO_TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
+    const testo = PP.shapes.text_styled_add(scene, testo_x, testo_y, INDIETRO_TESTO, INDIETRO_TESTO_DIMENSIONE, FONT, "normal", INDIETRO_TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
     aggiungi_a_HUD(testo);
 }
 

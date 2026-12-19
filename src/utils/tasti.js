@@ -17,3 +17,4 @@ export const TASTO_INDIETRO = PP.key_codes.ESC;
 export const TASTO_PROVA_CONSAPEVOLEZZA_SU = PP.key_codes.C;
 export const TASTO_PROVA_CONSAPEVOLEZZA_GIU = PP.key_codes.X;
 export const TASTO_PROVA_VITA_SU = PP.key_codes.V;
+export const TASTO_PROVA_ILLUMINATA = PP.key_codes.I;

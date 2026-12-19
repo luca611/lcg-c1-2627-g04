@@ -78,6 +78,7 @@ function avvia_finale_1(scene) {
     - tasti: id dei tasti da premere (hint)
     - zona: x, y (centro), larghezza, altezza (PASSAGGIO e INTERAZIONE)
     - sblocca: abilità nuove
+    - consapevolezza: true = la barra della consapevolezza è illuminata durante l'obiettivo (default false)
     - dialogo: battuta all'inizio (o lista di battute)
     - ritardo_chiusura_ms: attesa prima della chiusura
     - chiusura: battuta alla fine (o lista di battute)
