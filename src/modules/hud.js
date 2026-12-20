@@ -43,7 +43,7 @@ const BOX_TESTO_LARGHEZZA = LARGHEZZA_SCHERMO - BOX_MARGINE * 2 - RITRATTO_LATO 
 
 export const FONT = "Alasassy";
 const TESTO_DIMENSIONE = 26;
-const TESTO_COLORE = "0x47233D";
+export const TESTO_COLORE = "0x47233D";
 const TESTO_PADDING = 28;
 
 const NOME_ALTEZZA = 40;

@@ -3,15 +3,15 @@ import * as Hud from "./hud.js";
 import * as Scelta from "./scelta.js";
 import { TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_INTERAZIONE, TASTO_OCCHIALI } from "../utils/tasti.js";
 
-const PERCORSO_SPRITE = "./resources/imgs/personaggio/goody.png";
-const FRAME_LARGHEZZA = 222;
+const PERCORSO_SPRITE = "./resources/imgs/personaggio/spritesheetGoody.png";
+const FRAME_LARGHEZZA = 223;
 const FRAME_ALTEZZA = 360;
 const ORIGINE_X = 0.5;
 const ORIGINE_Y = 1;
 
 const HITBOX_LARGHEZZA = 70;
 const HITBOX_ALTEZZA = 340;
-const HITBOX_OFFSET_X = 70;
+const HITBOX_OFFSET_X = 65;
 const HITBOX_OFFSET_Y = 20;
 
 const VELOCITA_MAX = 320;
@@ -24,28 +24,62 @@ const ATTRITO_ARIA = 500;
 const FORZA_SALTO = 660;
 const TAGLIO_SALTO = 0.5;
 const VELOCITA_CADUTA_MAX = 900;
+const TOLLERANZA_ACCELERAZIONE_TERRENO = 1;
 
-const DURATA_INTERAZIONE_MS = 250;
-const TELETRASPORTO_SOLLEVAMENTO = 1;
+const TELETRASPORTO_SOLLEVAMENTO = 3;
+
+const ALTEZZA_CADUTA_LUNGA = 300;
+const TEMPO_ARIA_MIN_ATTERRAGGIO_MS = 150;
+
+const SCENA_TUTORIAL = "tutorial";
+const SUFFISSO_SCENE_BN = "BN";
 
 const ANIMAZIONE_INFINITA = -1;
-const FRAME_RATE_ANIMAZIONI = 20;
+const ANIMAZIONE_UNA_VOLTA = 0;
 
 const ANIM_FERMO_NOME = "goody_fermo";
-const ANIM_FERMO_FRAMES = [8]
+const ANIM_FERMO_FRAMES = intervallo(0, 3);
+const ANIM_FERMO_FPS = 1;
+
+const ANIM_FERMO_OCCHIALI_NOME = "goody_fermo_occhiali";
+const ANIM_FERMO_OCCHIALI_FRAMES = intervallo(4, 5);
+const ANIM_FERMO_OCCHIALI_FPS = 1;
 
 const ANIM_CAMMINA_NOME = "goody_cammina";
-const ANIM_CAMMINA_FRAMES = Array.from({ length: 20 }, (_, i) => i);
+const ANIM_CAMMINA_FRAMES = intervallo(6, 13);
+const ANIM_CAMMINA_FPS = 8;
+
+const ANIM_CAMMINA_OCCHIALI_NOME = "goody_cammina_occhiali";
+const ANIM_CAMMINA_OCCHIALI_FRAMES = intervallo(14, 21);
+const ANIM_CAMMINA_OCCHIALI_FPS = 8;
+
+const ANIM_PREPARA_SALTO_NOME = "goody_prepara_salto";
+const ANIM_PREPARA_SALTO_FRAMES = intervallo(22, 24);
+const ANIM_PREPARA_SALTO_FPS = 16;
 
 const ANIM_SALTA_NOME = "goody_salta";
-const ANIM_SALTA_FRAMES = [0];
+const ANIM_SALTA_FRAMES = intervallo(25, 29);
+const ANIM_SALTA_FPS = 8;
+
+const ANIM_ATTERRA_SALTO_NOME = "goody_atterra_salto";
+const ANIM_ATTERRA_SALTO_FRAMES = intervallo(30, 32);
+const ANIM_ATTERRA_SALTO_FPS = 12;
 
 const ANIM_CADE_NOME = "goody_cade";
-const ANIM_CADE_FRAMES = [0];
+const ANIM_CADE_FRAMES = intervallo(33, 38);
+const ANIM_CADE_FPS = 4;
+
+const ANIM_ATTERRA_CADUTA_NOME = "goody_atterra_caduta";
+const ANIM_ATTERRA_CADUTA_FRAMES = intervallo(39, 41);
+const ANIM_ATTERRA_CADUTA_FPS = 8;
 
 const ANIM_INTERAGISCE_NOME = "goody_interagisce";
-const ANIM_INTERAGISCE_FRAMES = [0];
+const ANIM_INTERAGISCE_FRAMES = intervallo(42, 49);
+const ANIM_INTERAGISCE_FPS = 14;
 
+const ANIM_INTERAGISCE_OCCHIALI_NOME = "goody_interagisce_occhiali";
+const ANIM_INTERAGISCE_OCCHIALI_FRAMES = intervallo(50, 57);
+const ANIM_INTERAGISCE_OCCHIALI_FPS = 16;
 
 export let asset;
 let giocatore_in_interazione = null;
@@ -60,19 +94,111 @@ function aggiungi_animazione(scene, player, nome, frames, frame_rate, ripeti) {
 }
 
 function crea_animazioni(scene, player) {
-    aggiungi_animazione(scene, player, ANIM_FERMO_NOME, ANIM_FERMO_FRAMES, FRAME_RATE_ANIMAZIONI, ANIMAZIONE_INFINITA);
-    aggiungi_animazione(scene, player, ANIM_CAMMINA_NOME, ANIM_CAMMINA_FRAMES, FRAME_RATE_ANIMAZIONI, ANIMAZIONE_INFINITA);
-    aggiungi_animazione(scene, player, ANIM_SALTA_NOME, ANIM_SALTA_FRAMES, FRAME_RATE_ANIMAZIONI, ANIMAZIONE_INFINITA);
-    aggiungi_animazione(scene, player, ANIM_CADE_NOME, ANIM_CADE_FRAMES, FRAME_RATE_ANIMAZIONI, ANIMAZIONE_INFINITA);
-    aggiungi_animazione(scene, player, ANIM_INTERAGISCE_NOME, ANIM_INTERAGISCE_FRAMES, FRAME_RATE_ANIMAZIONI, 0);
+    aggiungi_animazione(scene, player, ANIM_FERMO_NOME, ANIM_FERMO_FRAMES, ANIM_FERMO_FPS, ANIMAZIONE_INFINITA);
+    aggiungi_animazione(scene, player, ANIM_FERMO_OCCHIALI_NOME, ANIM_FERMO_OCCHIALI_FRAMES, ANIM_FERMO_OCCHIALI_FPS, ANIMAZIONE_INFINITA);
+    aggiungi_animazione(scene, player, ANIM_CAMMINA_NOME, ANIM_CAMMINA_FRAMES, ANIM_CAMMINA_FPS, ANIMAZIONE_INFINITA);
+    aggiungi_animazione(scene, player, ANIM_CAMMINA_OCCHIALI_NOME, ANIM_CAMMINA_OCCHIALI_FRAMES, ANIM_CAMMINA_OCCHIALI_FPS, ANIMAZIONE_INFINITA);
+    aggiungi_animazione(scene, player, ANIM_PREPARA_SALTO_NOME, ANIM_PREPARA_SALTO_FRAMES, ANIM_PREPARA_SALTO_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_SALTA_NOME, ANIM_SALTA_FRAMES, ANIM_SALTA_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_ATTERRA_SALTO_NOME, ANIM_ATTERRA_SALTO_FRAMES, ANIM_ATTERRA_SALTO_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_CADE_NOME, ANIM_CADE_FRAMES, ANIM_CADE_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_ATTERRA_CADUTA_NOME, ANIM_ATTERRA_CADUTA_FRAMES, ANIM_ATTERRA_CADUTA_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_INTERAGISCE_NOME, ANIM_INTERAGISCE_FRAMES, ANIM_INTERAGISCE_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_INTERAGISCE_OCCHIALI_NOME, ANIM_INTERAGISCE_OCCHIALI_FRAMES, ANIM_INTERAGISCE_OCCHIALI_FPS, ANIMAZIONE_UNA_VOLTA);
 }
 
 function riproduci_animazione(player, nome) {
     if (player.animazione_corrente === nome) return;
 
-    console.log("animazione: "+nome)
     player.animazione_corrente = nome;
     PP.assets.sprite.animation_play(player, nome);
+}
+
+function intervallo(primo, ultimo) {
+    let frames = [];
+    for (let i = primo; i <= ultimo; i++) {
+        frames.push(i);
+    }
+    return frames;
+}
+
+function durata_animazione_ms(frames, fps) {
+    return frames.length / fps * 1000;
+}
+
+function ha_occhiali() {
+    let scena = PP.game.current_main_scene_name;
+    return scena === SCENA_TUTORIAL || scena.endsWith(SUFFISSO_SCENE_BN);
+}
+
+function nome_animazione_fermo() {
+    if (ha_occhiali()) return ANIM_FERMO_OCCHIALI_NOME;
+    return ANIM_FERMO_NOME;
+}
+
+function nome_animazione_cammina() {
+    if (ha_occhiali()) return ANIM_CAMMINA_OCCHIALI_NOME;
+    return ANIM_CAMMINA_NOME;
+}
+
+function nome_animazione_interagisce() {
+    if (ha_occhiali()) return ANIM_INTERAGISCE_OCCHIALI_NOME;
+    return ANIM_INTERAGISCE_NOME;
+}
+
+function durata_interazione_ms() {
+    if (ha_occhiali()) return durata_animazione_ms(ANIM_INTERAGISCE_OCCHIALI_FRAMES, ANIM_INTERAGISCE_OCCHIALI_FPS);
+    return durata_animazione_ms(ANIM_INTERAGISCE_FRAMES, ANIM_INTERAGISCE_FPS);
+}
+
+function sta_atterrando(player) {
+    return Date.now() < player.atterraggio_fine_ms;
+}
+
+function inizia_atterraggio(player, nome, frames, fps) {
+    player.atterraggio_nome = nome;
+    player.atterraggio_fine_ms = Date.now() + durata_animazione_ms(frames, fps);
+}
+
+function aggiorna_stato_aria(player) {
+    let y = player.geometry.y;
+    let vy = PP.physics.get_velocity_y(player);
+
+    if (!player.in_aria) {
+        player.inizio_aria_ms = Date.now();
+    }
+    player.in_aria = true;
+    player.atterraggio_fine_ms = 0;
+
+    if (vy < 0) {
+        player.y_inizio_discesa = null;
+        return;
+    }
+    if (player.y_inizio_discesa === null) {
+        player.y_inizio_discesa = y;
+    }
+    if (y - player.y_inizio_discesa > ALTEZZA_CADUTA_LUNGA) {
+        player.in_caduta_lunga = true;
+    }
+}
+
+function aggiorna_stato_atterraggio(player) {
+    if (!player.in_aria) {
+        if (PP.physics.get_velocity_y(player) >= 0) player.saltando = false;
+        return;
+    }
+
+    let tempo_in_aria = Date.now() - player.inizio_aria_ms;
+    let atterraggio_da_salto = player.saltando && !player.in_caduta_lunga;
+    if (tempo_in_aria >= TEMPO_ARIA_MIN_ATTERRAGGIO_MS && atterraggio_da_salto) {
+        inizia_atterraggio(player, ANIM_ATTERRA_SALTO_NOME, ANIM_ATTERRA_SALTO_FRAMES, ANIM_ATTERRA_SALTO_FPS);
+    } else if (tempo_in_aria >= TEMPO_ARIA_MIN_ATTERRAGGIO_MS) {
+        inizia_atterraggio(player, ANIM_ATTERRA_CADUTA_NOME, ANIM_ATTERRA_CADUTA_FRAMES, ANIM_ATTERRA_CADUTA_FPS);
+    }
+    player.in_aria = false;
+    player.saltando = false;
+    player.in_caduta_lunga = false;
+    player.y_inizio_discesa = null;
 }
 
 export function anima(scene, player) { 
@@ -86,13 +212,24 @@ export function anima(scene, player) {
     let vx = PP.physics.get_velocity_x(player);
     let vy = PP.physics.get_velocity_y(player);
 
-    let animazione = ANIM_FERMO_NOME;
+    if (!a_terra) {
+        aggiorna_stato_aria(player);
+    } else {
+        aggiorna_stato_atterraggio(player);
+    }
+
+        let animazione = nome_animazione_fermo();
     if (player.interagendo) {
-        animazione = ANIM_INTERAGISCE_NOME;
-    } else if (!a_terra) {
-        animazione = vy<0 ? ANIM_SALTA_NOME: ANIM_CADE_NOME;
+        animazione = nome_animazione_interagisce();
+    } else if (player.preparando_salto) {
+        animazione = ANIM_PREPARA_SALTO_NOME;
+    } else if (!a_terra || (player.saltando && vy < 0)) {
+        animazione = ANIM_CADE_NOME;
+        if (player.saltando && !player.in_caduta_lunga) animazione = ANIM_SALTA_NOME;
+    } else if (sta_atterrando(player)) {
+        animazione = player.atterraggio_nome;
     } else if (vx != 0) {
-        animazione = ANIM_CAMMINA_NOME;
+        animazione = nome_animazione_cammina();
     }
 
     riproduci_animazione(player, animazione);
@@ -113,6 +250,17 @@ export function inizializza(scene, x, y, puo_saltare, direzione) {
     player.geometry.flip_x = direzione < 0; //mettere una condizione assegna alla variabile il risultayo booleano
     player.interagendo = false;
     player.animazione_corrente = null;
+    player.a_terra = false;
+    player.vy_precedente = 0;
+    player.preparando_salto = false;
+    player.fine_preparazione_salto_ms = 0;
+    player.saltando = false;
+    player.in_aria = false;
+    player.inizio_aria_ms = 0;
+    player.in_caduta_lunga = false;
+    player.y_inizio_discesa = null;
+    player.atterraggio_nome = null;
+    player.atterraggio_fine_ms = 0;
     player.velocita_max = null;
 
     //parametri che vengono modificati dalle piattaforme scivolose / appiccicose
@@ -127,7 +275,7 @@ export function inizializza(scene, x, y, puo_saltare, direzione) {
     imposta_fisica(scene, player);
     crea_animazioni(scene, player);
     aggiorna_hitbox(player);
-    riproduci_animazione(player, ANIM_FERMO_NOME);
+    riproduci_animazione(player, nome_animazione_fermo());
 
     return player;
 }
@@ -150,7 +298,7 @@ function aggiorna_hitbox(player) {
 
 // FUNZIONI DI MOVIMENTO
 export function muovi(scene, player) {
-    if (player.interagendo) {
+    if (player.interagendo || player.preparando_salto || sta_atterrando(player)) {
         PP.physics.set_acceleration_x(player, 0);
         return;
     }
@@ -179,11 +327,32 @@ export function muovi(scene, player) {
     PP.physics.set_acceleration_x(player,  player.direzione * accelerazione);
 }
 
+function esegui_salto(scene, player) {
+    let forza = FORZA_SALTO;
+    if (!PP.interactive.kb.is_key_down(scene, TASTO_SALTO)) {
+        forza = FORZA_SALTO * TAGLIO_SALTO;
+    }
+    PP.physics.set_velocity_y(player, -forza);
+    player.preparando_salto = false;
+    player.saltando = true;
+}
+
 export function salta(scene, player) {
+    if (player.preparando_salto) {
+        if (!player.puo_saltare || player.salto_bloccato || !sta_a_terra(player)) {
+            player.preparando_salto = false;
+        } else if (Date.now() >= player.fine_preparazione_salto_ms) {
+            esegui_salto(scene, player);
+        }
+        return;
+    }
+
     if (!player.puo_saltare || player.interagendo || player.salto_bloccato) return;
 
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_SALTO) && sta_a_terra(player)) {
-        PP.physics.set_velocity_y(player, -FORZA_SALTO );
+        player.preparando_salto = true;
+        player.fine_preparazione_salto_ms = Date.now() + durata_animazione_ms(ANIM_PREPARA_SALTO_FRAMES, ANIM_PREPARA_SALTO_FPS);
+        PP.physics.set_acceleration_x(player, 0);
     }
 
     if (PP.interactive.kb.is_key_just_up(scene, TASTO_SALTO)) {
@@ -195,6 +364,7 @@ export function salta(scene, player) {
 }
 
 export function aggiorna_fisica(scene, player) {
+    aggiorna_terreno(player);
     let a_terra = sta_a_terra(player);
     let velocita_x = PP.physics.get_velocity_x(player);
     let velocita_y = PP.physics.get_velocity_y(player);
@@ -224,7 +394,7 @@ export function metti_occhiali(scene, player, destinazione) {
 
     if (PP.interactive.kb.is_key_just_down(scene, TASTO_OCCHIALI)) {
         PP.game_state.set_variable("G_Premuto", true);
-        riproduci_animazione(player, ANIM_INTERAGISCE_NOME);
+        riproduci_animazione(player, nome_animazione_interagisce());
         PP.scenes.start(destinazione);
     }
 }
@@ -236,14 +406,15 @@ export function interagisci(scene, player, funzione) {
     if (!sta_a_terra(player)) return false;
 
     player.interagendo = true;
+    player.preparando_salto = false;
     player.funzione_dopo_interazione = funzione;
     giocatore_in_interazione = player;
 
     PP.physics.set_acceleration_x(player, 0);
     PP.physics.set_velocity_x(player, 0);
-    riproduci_animazione(player, ANIM_INTERAGISCE_NOME);
+    riproduci_animazione(player, nome_animazione_interagisce());
 
-    PP.timers.add_timer(scene, DURATA_INTERAZIONE_MS, finisci_interazione, false);
+    PP.timers.add_timer(scene, durata_interazione_ms(), finisci_interazione, false);
 
     return true;
 }
@@ -290,6 +461,16 @@ export function aggiorna(scene, player, destinazione) {
     console.log("x: "+player.geometry.x+" y: "+player.geometry.y)
 }
 
+// is_on_ground e' vero anche dentro le zone di sovrapposizione (porte, molle...) mentre si scende: li' la velocita' verticale aumenta, sul terreno vero no
+function aggiorna_terreno(player) {
+    let vy = PP.physics.get_velocity_y(player);
+    let sta_accelerando_in_basso = vy - player.vy_precedente > TOLLERANZA_ACCELERAZIONE_TERRENO;
+    let appoggiata = PP.physics.is_on_ground(player) && !sta_accelerando_in_basso && vy < VELOCITA_CADUTA_MAX;
+
+    player.a_terra = player.piattaforma_agganciata != null || appoggiata;
+    player.vy_precedente = vy;
+}
+
 function sta_a_terra(player) {
-    return player.piattaforma_agganciata != null || PP.physics.is_on_ground(player);
+    return player.a_terra;
 }
