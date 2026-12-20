@@ -24,9 +24,9 @@ const ATTRITO_ARIA = 500;
 const FORZA_SALTO = 660;
 const TAGLIO_SALTO = 0.5;
 const VELOCITA_CADUTA_MAX = 900;
-const TOLLERANZA_ACCELERAZIONE_TERRENO = 1;
+const TOLLERANZA_ACCELERAZIONE_TERRENO = 900 / 60 * 0.9;
 
-const TELETRASPORTO_SOLLEVAMENTO = 3;
+const TELETRASPORTO_SOLLEVAMENTO = 1;
 
 const ALTEZZA_CADUTA_LUNGA = 300;
 const TEMPO_ARIA_MIN_ATTERRAGGIO_MS = 150;
@@ -39,7 +39,7 @@ const ANIMAZIONE_UNA_VOLTA = 0;
 
 const ANIM_FERMO_NOME = "goody_fermo";
 const ANIM_FERMO_FRAMES = intervallo(0, 3);
-const ANIM_FERMO_FPS = 1;
+const ANIM_FERMO_FPS = 2;
 
 const ANIM_FERMO_OCCHIALI_NOME = "goody_fermo_occhiali";
 const ANIM_FERMO_OCCHIALI_FRAMES = intervallo(4, 5);
@@ -461,7 +461,6 @@ export function aggiorna(scene, player, destinazione) {
     console.log("x: "+player.geometry.x+" y: "+player.geometry.y)
 }
 
-// is_on_ground e' vero anche dentro le zone di sovrapposizione (porte, molle...) mentre si scende: li' la velocita' verticale aumenta, sul terreno vero no
 function aggiorna_terreno(player) {
     let vy = PP.physics.get_velocity_y(player);
     let sta_accelerando_in_basso = vy - player.vy_precedente > TOLLERANZA_ACCELERAZIONE_TERRENO;
