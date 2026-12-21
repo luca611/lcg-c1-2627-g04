@@ -9,6 +9,9 @@ export const TASTO_SINISTRA = PP.key_codes.A;
 export const TASTO_SALTO = PP.key_codes.SPACE;
 export const TASTO_INTERAZIONE = PP.key_codes.E;
 export const TASTO_OCCHIALI = PP.key_codes.G;
+//--Scelta--
+export const TASTO_SCELTA_PRIMA = PP.key_codes.Z;
+export const TASTO_SCELTA_SECONDA = PP.key_codes.X;
 //--Dialoghi--
 export const TASTO_CONTINUA = PP.key_codes.SPACE;
 //--Menu--

@@ -31,9 +31,6 @@ const TELETRASPORTO_SOLLEVAMENTO = 1;
 const ALTEZZA_CADUTA_LUNGA = 300;
 const TEMPO_ARIA_MIN_ATTERRAGGIO_MS = 150;
 
-const SCENA_TUTORIAL = "tutorial";
-const SUFFISSO_SCENE_BN = "BN";
-
 const ANIMAZIONE_INFINITA = -1;
 const ANIMAZIONE_UNA_VOLTA = 0;
 
@@ -67,7 +64,7 @@ const ANIM_ATTERRA_SALTO_FPS = 12;
 
 const ANIM_CADE_NOME = "goody_cade";
 const ANIM_CADE_FRAMES = intervallo(33, 38);
-const ANIM_CADE_FPS = 4;
+const ANIM_CADE_FPS = 2;
 
 const ANIM_ATTERRA_CADUTA_NOME = "goody_atterra_caduta";
 const ANIM_ATTERRA_CADUTA_FRAMES = intervallo(39, 41);
@@ -101,7 +98,7 @@ function crea_animazioni(scene, player) {
     aggiungi_animazione(scene, player, ANIM_PREPARA_SALTO_NOME, ANIM_PREPARA_SALTO_FRAMES, ANIM_PREPARA_SALTO_FPS, ANIMAZIONE_UNA_VOLTA);
     aggiungi_animazione(scene, player, ANIM_SALTA_NOME, ANIM_SALTA_FRAMES, ANIM_SALTA_FPS, ANIMAZIONE_UNA_VOLTA);
     aggiungi_animazione(scene, player, ANIM_ATTERRA_SALTO_NOME, ANIM_ATTERRA_SALTO_FRAMES, ANIM_ATTERRA_SALTO_FPS, ANIMAZIONE_UNA_VOLTA);
-    aggiungi_animazione(scene, player, ANIM_CADE_NOME, ANIM_CADE_FRAMES, ANIM_CADE_FPS, ANIMAZIONE_UNA_VOLTA);
+    aggiungi_animazione(scene, player, ANIM_CADE_NOME, ANIM_CADE_FRAMES, ANIM_CADE_FPS, ANIMAZIONE_INFINITA);
     aggiungi_animazione(scene, player, ANIM_ATTERRA_CADUTA_NOME, ANIM_ATTERRA_CADUTA_FRAMES, ANIM_ATTERRA_CADUTA_FPS, ANIMAZIONE_UNA_VOLTA);
     aggiungi_animazione(scene, player, ANIM_INTERAGISCE_NOME, ANIM_INTERAGISCE_FRAMES, ANIM_INTERAGISCE_FPS, ANIMAZIONE_UNA_VOLTA);
     aggiungi_animazione(scene, player, ANIM_INTERAGISCE_OCCHIALI_NOME, ANIM_INTERAGISCE_OCCHIALI_FRAMES, ANIM_INTERAGISCE_OCCHIALI_FPS, ANIMAZIONE_UNA_VOLTA);
@@ -127,8 +124,7 @@ function durata_animazione_ms(frames, fps) {
 }
 
 function ha_occhiali() {
-    let scena = PP.game.current_main_scene_name;
-    return scena === SCENA_TUTORIAL || scena.endsWith(SUFFISSO_SCENE_BN);
+    return Hud.in_bianco_e_nero();
 }
 
 function nome_animazione_fermo() {
@@ -400,10 +396,14 @@ export function metti_occhiali(scene, player, destinazione) {
 }
 
 // FUNZIONI INTERAZIONE OGGETTI
-export function interagisci(scene, player, funzione) {
+export function ha_chiesto_interazione(scene, player) {
     if (player.interagendo) return false;
     if (!PP.interactive.kb.is_key_just_down(scene, TASTO_INTERAZIONE)) return false;
-    if (!sta_a_terra(player)) return false;
+    return sta_a_terra(player);
+}
+
+export function interagisci(scene, player, funzione) {
+    if (!ha_chiesto_interazione(scene, player)) return false;
 
     player.interagendo = true;
     player.preparando_salto = false;

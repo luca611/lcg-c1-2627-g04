@@ -26,6 +26,7 @@ export function crea(scene, x, y, larghezza, altezza, azione, attiva) {
     PP.physics.add(scene, interagibile, PP.physics.type.STATIC);
     interagibile.azione = azione;
     interagibile.attiva = attiva === true;
+    interagibile.senza_animazione = false;
     return interagibile;
 }
 
@@ -88,5 +89,9 @@ export function gestisci(scene, player) {
     }
 
     interagibile_scelto = interagibile;
-    Goody.interagisci(scene, player, esegui_azione);
+    if (!interagibile.senza_animazione) {
+        Goody.interagisci(scene, player, esegui_azione);
+    } else if (Goody.ha_chiesto_interazione(scene, player)) {
+        esegui_azione(scene);
+    }
 }

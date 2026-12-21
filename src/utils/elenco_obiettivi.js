@@ -1,7 +1,7 @@
 import * as Hud from "../modules/hud.js";
-import { goody_dice } from "./dialoghi.js";
+import { goody_dice, madre_dice, esther_dice } from "./dialoghi.js";
 import { PIATTAFORME_TUTORIAL } from "./piattaforme_tutorial.js";
-import { TASTO_SINISTRA, TASTO_DESTRA } from "./tasti.js";
+import { TASTO_SCELTA_PRIMA, TASTO_SCELTA_SECONDA } from "./tasti.js";
 
 export const TIPO = {
     PASSAGGIO: "passaggio",
@@ -37,8 +37,6 @@ const CORRIDOIO_LARGHEZZA = 2000;
 const PULSANTE_CONTINUA = "./resources/Hud/scelta/pulsante_continua.png";
 const PULSANTE_SCAPPA = "./resources/Hud/scelta/pulsante_scappa.png";
 
-const STANZA_LARGHEZZA = 1978;
-const STANZA_ALTEZZA = 720;
 const STANZA_PAVIMENTO_Y = 600;
 
 const MADRE_X = 1230;
@@ -48,6 +46,10 @@ const MADRE_ALTEZZA = 370;
 const SALOTTO_LARGHEZZA = 3086;
 const SALOTTO_ALTEZZA = 720;
 const SALOTTO_PAVIMENTO_Y = 600;
+
+const CUCINA_X = 2650;
+const CUCINA_LARGHEZZA = 300;
+const CUCINA_ALTEZZA = 370;
 
 const USCITA_X = 1200;
 const USCITA_LARGHEZZA = 150;
@@ -83,6 +85,7 @@ function avvia_finale_1(scene) {
     - ritardo_chiusura_ms: attesa prima della chiusura
     - chiusura: battuta alla fine (o lista di battute)
     - immagine: figura da mostrare
+    - senza_animazione (INTERAZIONE): true = premendo E Goody non fa l'animazione
     - esito: funzione chiamata alla fine
     - spawn: x e direzione di Goody quando la scena parte con questo obiettivo in corso
     - scelte (SCELTA): due voci con immagine, tasto e vai_a (nome dell'obiettivo)
@@ -98,7 +101,7 @@ export const OBIETTIVI = [
         chiusura: goody_dice("Davanti a me c'è qualcosa che sbarra la strada.")
     },
     {
-        testo: "Salta",
+        testo: "Raggiungi un punto sovraelevato per vedere meglio",
         tipo: TIPO.PASSAGGIO,
         scene: TUTORIAL,
         tasti: ["SPAZIO"],
@@ -108,7 +111,7 @@ export const OBIETTIVI = [
         chiusura: goody_dice("Ce l'ho fatta! Da quassù vedo un po' più lontano.")
     },
     {
-        testo: "Vai avanti fino in fondo",
+        testo: "Prosegui avanti finché non trovi un'uscita",
         tipo: TIPO.PASSAGGIO,
         scene: TUTORIAL,
         zona: zona_sopra_piattaforma(ULTIMA_PIATTAFORMA),
@@ -116,7 +119,7 @@ export const OBIETTIVI = [
         chiusura: goody_dice("Sono arrivata in fondo... ma da che parte si va?")
     },
     {
-        testo: "Guarda avanti",
+        testo: "Sporgiti per vedere se c'è qualcosa oltre",
         tipo: TIPO.TASTI,
         scene: TUTORIAL,
         tasti: ["DESTRA"],
@@ -144,8 +147,8 @@ export const OBIETTIVI = [
             goody_dice("Forse dovrei andarmene… questo è troppo per un’anziana signora come me.")
         ],
         scelte: [
-            { immagine: PULSANTE_CONTINUA, tasto: TASTO_SINISTRA, vai_a: "camera_genitori" },
-            { immagine: PULSANTE_SCAPPA, tasto: TASTO_DESTRA, vai_a: "fuga_salotto" }
+            { immagine: PULSANTE_CONTINUA, tasto: TASTO_SCELTA_PRIMA, vai_a: "camera_genitori" },
+            { immagine: PULSANTE_SCAPPA, tasto: TASTO_SCELTA_SECONDA, vai_a: "fuga_salotto" }
         ]
     },
     {
@@ -165,16 +168,31 @@ export const OBIETTIVI = [
     },
     {
         nome: "camera_genitori",
-        testo: "Vai nella camera dei genitori",
-        tipo: TIPO.PASSAGGIO,
-        scene: STANZA_GENITORI,
-        zona: { x: STANZA_LARGHEZZA / 2, y: STANZA_ALTEZZA / 2, larghezza: STANZA_LARGHEZZA, altezza: STANZA_ALTEZZA }
-    },
-    {
-        testo: "Parla con la mamma",
+        testo: "Parla con la madre",
         tipo: TIPO.INTERAZIONE,
         scene: STANZA_GENITORI,
         zona: { x: MADRE_X + 150, y: STANZA_PAVIMENTO_Y - MADRE_ALTEZZA / 2, larghezza: MADRE_LARGHEZZA, altezza: MADRE_ALTEZZA },
+        senza_animazione: true,
+        dialogo: goody_dice("Non ho tempo da perdere in queste sciocchezze! Il bambino avrà fame; devo andare in camera e controllare come sta."),
+        chiusura: [
+            madre_dice("Grazie al cielo, è venuta proprio al momento giusto."),
+            madre_dice("Le presento il piccolo Alexander, le confesso che mio marito ci teneva tanto a\nchiamarlo così, anche se a me piacevano altri nomi, come Giovanni ad esempio."),
+            madre_dice("Ma pensi, neanche il tempo che nascesse che era già andato all'anagrafe con il nome che ha scelto lui!"),
+            madre_dice("Per bacco! troppe parole, il piccolo ha una fame da lupi, può\ntrovare il latte in cucina, se non lo trova chieda pure a mia figlia Jolene."),
+            goody_dice("Certamente, signora Smith. Tuttavia, è sicura che sua figlia non abbia bisogno di una mano\ncon le faccende domestiche? Mi sembra un po' giovane per prendersi cura della casa…"),
+            madre_dice("Oh, per favore, chiamami pure Esther. E non si preoccupi per\nJolene, le ho insegnato già da subito come si pulisce e si cucina."),
+            esther_dice("Lei adora aiutarmi nelle faccende, sono certa che i ragazzi\nfaranno a gara per maritarla; sarà proprio una brava moglie."),
+            goody_dice("Sembra una bambina d'oro, anche mia madre mi aveva istruito così, all'epoca."),
+            goody_dice("Farò del mio meglio per non disturbarla. Ora vado a prendere il cibo per Alexander."),
+            esther_dice("Oh, prima di andare, la prego di non disturbare mio marito. Dopo una dura\ngiornata di lavoro, è giusto che ora riposi un po', chissà come dev'essere stancante."),
+            goody_dice("Certamente, Esther.")
+        ]
+    },
+    {
+        testo: "Prepara il latte del bambino in cucina",
+        tipo: TIPO.INTERAZIONE,
+        scene: SALOTTO,
+        zona: { x: CUCINA_X, y: SALOTTO_PAVIMENTO_Y - CUCINA_ALTEZZA / 2, larghezza: CUCINA_LARGHEZZA, altezza: CUCINA_ALTEZZA },
         prossimo: FINE
     }
 ];

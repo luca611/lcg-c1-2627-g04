@@ -1,9 +1,10 @@
-import { LATO_SINISTRA, RITRATTI } from "../utils/dialoghi.js";
+import { LATO_SINISTRA, NOME_GOODY, RITRATTI, RITRATTI_BN } from "../utils/dialoghi.js";
 import { TASTO_CONTINUA, TASTO_DESTRA, TASTO_SINISTRA, TASTO_SALTO, TASTO_OCCHIALI, TASTO_FRECCIA_DESTRA, TASTO_PROVA_CONSAPEVOLEZZA_SU, TASTO_PROVA_CONSAPEVOLEZZA_GIU, TASTO_PROVA_VITA_SU, TASTO_PROVA_ILLUMINATA } from "../utils/tasti.js";
 
 const ANNERIMENTO_BORDO = "./resources/Hud/BordoAnnerito.png";
 
 const IMMAGINE_SFONDO_TESTO = "./resources/Hud/dialoghi/sfondo_testo.png";
+const IMMAGINE_SFONDO_TESTO_BN = "./resources/Hud/dialoghi/sfondo_testo_bn.png";
 const IMMAGINE_SFONDO_NOME = "./resources/Hud/dialoghi/sfondo_nome.png";
 const IMMAGINE_SFONDO_HINT = "./resources/Hud/dialoghi/sfondo_hint.png";
 const IMMAGINE_INDICATORE_SPAZIO = "./resources/Hud/dialoghi/indicatore_spazio.png";
@@ -39,12 +40,15 @@ const BOX_MARGINE = 24;
 const BOX_ALTEZZA = 200;
 const RITRATTO_LATO = 200;
 const SPAZIO_RITRATTO_TESTO = 10;
-const BOX_TESTO_LARGHEZZA = LARGHEZZA_SCHERMO - BOX_MARGINE * 2 - RITRATTO_LATO - SPAZIO_RITRATTO_TESTO;
+const BOX_TESTO_LARGHEZZA = 1032;
+const BOX_LARGHEZZA_TOTALE = RITRATTO_LATO + SPAZIO_RITRATTO_TESTO + BOX_TESTO_LARGHEZZA;
+const BOX_X = (LARGHEZZA_SCHERMO - BOX_LARGHEZZA_TOTALE) / 2;
 
 export const FONT = "Alasassy";
 const TESTO_DIMENSIONE = 26;
 export const TESTO_COLORE = "0x47233D";
-const TESTO_PADDING = 28;
+const TESTO_COLORE_BN = "0x333333";
+const TESTO_PADDING = 44;
 
 const NOME_ALTEZZA = 40;
 const NOME_DIMENSIONE = 24;
@@ -84,6 +88,7 @@ const SCENA_GIOCO = "tutorial";
 const SCENA_STORIA = "storia";
 const SCENA_CREDITS = "credits";
 const SCENA_GAME_OVER = "game_over";
+const SUFFISSO_SCENE_BN = "BN";
 
 const MENU_MARGINE_DESTRO = 80;
 const MENU_X = LARGHEZZA_SCHERMO - MENU_MARGINE_DESTRO;
@@ -137,6 +142,7 @@ const PIVOT_BASSO_DESTRA = 1;
 let img_annerimento_bordo;
 let img_ritratti = {};
 let img_sfondo_testo;
+let img_sfondo_testo_bn;
 let img_sfondo_nome;
 let img_sfondo_hint;
 let img_indicatore_spazio;
@@ -173,14 +179,23 @@ export function rendi_fisso(oggetto) {
     oggetto.tile_geometry.scroll_factor_y = 0;
 }
 
+// il tutorial e' in bianco e nero anche se non finisce per BN
+export function in_bianco_e_nero() {
+    const scena = PP.game.current_main_scene_name;
+    return scena === SCENA_GIOCO || scena.endsWith(SUFFISSO_SCENE_BN);
+}
+
 export function inizializza_HUD(scene) {
     img_annerimento_bordo = PP.assets.image.load(scene, ANNERIMENTO_BORDO);
 
     img_ritratti = {};
-    for (const nome in RITRATTI) {
-        img_ritratti[nome] = PP.assets.image.load(scene, RITRATTI[nome]);
+    let ritratti = RITRATTI;
+    if (in_bianco_e_nero()) ritratti = RITRATTI_BN;
+    for (const nome in ritratti) {
+        img_ritratti[nome] = PP.assets.image.load(scene, ritratti[nome]);
     }
     img_sfondo_testo = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO);
+    img_sfondo_testo_bn = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO_BN);
     img_sfondo_nome = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME);
     img_sfondo_hint = PP.assets.image.load(scene, IMMAGINE_SFONDO_HINT);
     img_indicatore_spazio = PP.assets.image.load(scene, IMMAGINE_INDICATORE_SPAZIO);
@@ -249,20 +264,26 @@ function crea_box_dialogo(scene) {
     }
 
     box.sfondo_testo = PP.assets.image.add(scene, img_sfondo_testo, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    box.sfondo_testo_bn = PP.assets.image.add(scene, img_sfondo_testo_bn, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.sfondo_nome = PP.assets.image.add(scene, img_sfondo_nome, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.nome = PP.shapes.text_styled_add(scene, 0, 0, "", NOME_DIMENSIONE, FONT, "normal", NOME_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
     box.testo = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    box.testo_bn = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE_BN, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.indicatore = PP.assets.image.add(scene, img_indicatore_spazio, 0, 0, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
 
-    box.parti_fisse = [box.sfondo_testo, box.sfondo_nome, box.nome, box.testo, box.indicatore];
-    for (const parte of box.parti_fisse) {
+    box.parti_fisse = [box.sfondo_nome, box.nome, box.indicatore];
+    box.parti_colori = [box.sfondo_testo, box.testo];
+    box.parti_bn = [box.sfondo_testo_bn, box.testo_bn];
+    // ordine di disegno: prima gli sfondi, poi i testi, per ultimo l'indicatore
+    const ordine = [box.sfondo_testo, box.sfondo_testo_bn, box.sfondo_nome, box.nome, box.testo, box.testo_bn, box.indicatore];
+    for (const parte of ordine) {
         aggiungi_a_HUD(parte);
     }
     nascondi_box_dialogo();
 }
 
 function nascondi_box_dialogo() {
-    for (const parte of box.parti_fisse) {
+    for (const parte of box.parti_fisse.concat(box.parti_colori, box.parti_bn)) {
         parte.visibility.hidden = true;
     }
     for (const nome in box.ritratti) {
@@ -273,11 +294,11 @@ function nascondi_box_dialogo() {
 function posiziona_box_dialogo(lato, ritratto) {
     const y = ALTEZZA_SCHERMO - BOX_MARGINE - BOX_ALTEZZA;
 
-    let ritratto_x = BOX_MARGINE;
-    let testo_x = BOX_MARGINE + RITRATTO_LATO + SPAZIO_RITRATTO_TESTO;
+    let ritratto_x = BOX_X;
+    let testo_x = BOX_X + RITRATTO_LATO + SPAZIO_RITRATTO_TESTO;
     if (lato !== LATO_SINISTRA) {
-        testo_x = BOX_MARGINE;
-        ritratto_x = BOX_MARGINE + BOX_TESTO_LARGHEZZA + SPAZIO_RITRATTO_TESTO;
+        testo_x = BOX_X;
+        ritratto_x = BOX_X + BOX_TESTO_LARGHEZZA + SPAZIO_RITRATTO_TESTO;
     }
 
     ritratto.geometry.x = ritratto_x;
@@ -285,6 +306,8 @@ function posiziona_box_dialogo(lato, ritratto) {
 
     box.sfondo_testo.geometry.x = testo_x;
     box.sfondo_testo.geometry.y = y;
+    box.sfondo_testo_bn.geometry.x = testo_x;
+    box.sfondo_testo_bn.geometry.y = y;
 
     box.sfondo_nome.geometry.x = ritratto_x;
     box.sfondo_nome.geometry.y = y - NOME_ALTEZZA;
@@ -294,6 +317,8 @@ function posiziona_box_dialogo(lato, ritratto) {
 
     box.testo.geometry.x = testo_x + TESTO_PADDING;
     box.testo.geometry.y = y + TESTO_PADDING;
+    box.testo_bn.geometry.x = testo_x + TESTO_PADDING;
+    box.testo_bn.geometry.y = y + TESTO_PADDING;
 
     box.indicatore.geometry.x = testo_x + BOX_TESTO_LARGHEZZA - INDICATORE_MARGINE;
     box.indicatore.geometry.y = y + BOX_ALTEZZA - INDICATORE_MARGINE;
@@ -311,8 +336,13 @@ export function mostra_dialogo(scene, lato, nome, contenuto, al_termine = null) 
 
     PP.shapes.text_change(box.nome, nome);
     PP.shapes.text_change(box.testo, contenuto);
+    PP.shapes.text_change(box.testo_bn, contenuto);
 
-    for (const parte of box.parti_fisse) {
+    // Goody ha sempre la nuvola colorata, gli altri personaggi la hanno grigia nel mondo in BN
+    let parti_testo = box.parti_colori;
+    if (in_bianco_e_nero() && nome !== NOME_GOODY) parti_testo = box.parti_bn;
+
+    for (const parte of box.parti_fisse.concat(parti_testo)) {
         parte.visibility.hidden = false;
     }
     ritratto.visibility.hidden = false;
@@ -415,7 +445,7 @@ export function nascondi_hint() {
 
 export function hint_completato() {
     for (const tasto of hint.tasti_attivi) {
-        if (tasto.codice === TASTO_OCCHIALI && PP.game_state.get_variable("G_Premuto")) return true;
+        if (tasto.codice === TASTO_OCCHIALI) return PP.game_state.get_variable("G_Premuto") === true;
         if (!tasto.usato) return false;
     }
     return true;
@@ -434,6 +464,7 @@ function aggiorna_hint(scene) {
 
         let mostra_fatto = tasto.usato;
         if (tasto.ripetuto) mostra_fatto = premuto;
+        if (tasto.codice === TASTO_OCCHIALI) mostra_fatto = PP.game_state.get_variable("G_Premuto") === true;
 
         tasto.cappuccio.visibility.hidden = mostra_fatto;
         tasto.cappuccio_fatto.visibility.hidden = !mostra_fatto;

@@ -24,7 +24,8 @@ const VALORI_PREDEFINITI = {
     esito: null,
     spawn: null,
     scelte: null,
-    prossimo: null
+    prossimo: null,
+    senza_animazione: false
 };
 
 let nome_scena_corrente = "";
@@ -69,6 +70,7 @@ export function reimposta() {
     PP.game_state.set_variable(VARIABILE_OBIETTIVO, 0);
     PP.game_state.set_variable(VARIABILE_ANNUNCIATO, -1);
     PP.game_state.set_variable(VARIABILE_ABILITA, []);
+    PP.game_state.set_variable("G_Premuto", false);
 }
 
 function indice_corrente() {
@@ -132,6 +134,7 @@ function crea_zona_passaggio(scene, obiettivo, indice) {
 function crea_zona_interazione(scene, obiettivo, indice) {
     const dati = obiettivo.zona;
     const zona = Interazioni.crea(scene, dati.x, dati.y, dati.larghezza, dati.altezza, esegui_interazione, false);
+    zona.senza_animazione = obiettivo.senza_animazione;
     zona.indice = indice;
     return zona;
 }

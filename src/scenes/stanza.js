@@ -5,6 +5,7 @@ import * as GameCamera from "../modules/camera.js";
 import * as Hud from "../modules/hud.js";
 import * as Obiettivi from "../modules/obiettivi.js";
 import * as Parallasse from "../modules/parallasse.js";
+import * as Madre from "../modules/madre.js";
 
 const ALTEZZA_SCHERMO = 720;
 
@@ -100,6 +101,7 @@ function preload(scene) {
     Porte.carica(scene);
     Hud.inizializza_HUD(scene);
     Obiettivi.carica(scene, NOME);
+    Madre.carica(scene);
     assets.paesaggio = PP.assets.image.load(scene, PAESAGGIO);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
     assets.primo_piano = PP.assets.image.load(scene, PRIMO_PIANO);
@@ -111,6 +113,7 @@ function create(scene) {
     Hud.visualizza_HUD(scene);
     crea_sfondo(scene);
     crea_paesaggio(scene);
+    Madre.crea(scene);
     Obiettivi.crea(scene, NOME);
     const pavimento = crea_pavimento(scene);
     const bordi = crea_bordi(scene);
