@@ -66,6 +66,11 @@ export function spawn_corrente(nome_scena) {
     return obiettivo.spawn;
 }
 
+export function in_corso(nome) {
+    const corrente = indice_corrente();
+    return corrente < OBIETTIVI.length && OBIETTIVI[corrente].nome === nome;
+}
+
 export function reimposta() {
     PP.game_state.set_variable(VARIABILE_OBIETTIVO, 0);
     PP.game_state.set_variable(VARIABILE_ANNUNCIATO, -1);

@@ -1,3 +1,4 @@
+import * as Padre from "../modules/padre.js";
 import * as Goody from "../modules/goody.js";
 import * as Bordi from "../modules/bordi.js";
 import * as GameCamera from "../modules/camera.js";
@@ -75,6 +76,7 @@ function preload(scene) {
 
 function create(scene) {
     Obiettivi.reimposta();
+    Padre.reimposta();
     imposta_mondo(scene);
     Hud.visualizza_HUD(scene);
     piattaforme = Piattaforme.crea_piattaforme(scene, PIATTAFORME_TUTORIAL);

@@ -26,7 +26,7 @@ const TAGLIO_SALTO = 0.5;
 const VELOCITA_CADUTA_MAX = 900;
 const TOLLERANZA_ACCELERAZIONE_TERRENO = 900 / 60 * 0.9;
 
-const TELETRASPORTO_SOLLEVAMENTO = 1;
+const TELETRASPORTO_SOLLEVAMENTO = 3;
 
 const ALTEZZA_CADUTA_LUNGA = 300;
 const TEMPO_ARIA_MIN_ATTERRAGGIO_MS = 150;
@@ -258,6 +258,7 @@ export function inizializza(scene, x, y, puo_saltare, direzione) {
     player.atterraggio_nome = null;
     player.atterraggio_fine_ms = 0;
     player.velocita_max = null;
+    player.camminata_automatica = false;
 
     //parametri che vengono modificati dalle piattaforme scivolose / appiccicose
     player.moltiplicatore_attrito = 1;
@@ -447,9 +448,20 @@ export function resta_fermo(scene, player) {
     anima(scene, player);
 }
 
+// Goody va avanti da sola, senza tastiera (es. quando il padre le chiede di spostarsi)
+function cammina_da_sola(scene, player) {
+    PP.physics.set_acceleration_x(player, player.direzione * ACCELERAZIONE_TERRA);
+    aggiorna_fisica(scene, player);
+    anima(scene, player);
+}
+
 export function aggiorna(scene, player, destinazione) {
     if (Hud.dialogo_attivo() || Scelta.attiva()) {
         resta_fermo(scene, player);
+        return;
+    }
+    if (player.camminata_automatica) {
+        cammina_da_sola(scene, player);
         return;
     }
     muovi(scene, player);

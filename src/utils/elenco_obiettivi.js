@@ -189,6 +189,7 @@ export const OBIETTIVI = [
         ]
     },
     {
+        nome: "latte",
         testo: "Prepara il latte del bambino in cucina",
         tipo: TIPO.INTERAZIONE,
         scene: SALOTTO,

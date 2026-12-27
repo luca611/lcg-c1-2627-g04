@@ -6,6 +6,7 @@ const ANNERIMENTO_BORDO = "./resources/Hud/BordoAnnerito.png";
 const IMMAGINE_SFONDO_TESTO = "./resources/Hud/dialoghi/sfondo_testo.png";
 const IMMAGINE_SFONDO_TESTO_BN = "./resources/Hud/dialoghi/sfondo_testo_bn.png";
 const IMMAGINE_SFONDO_NOME = "./resources/Hud/dialoghi/sfondo_nome.png";
+const IMMAGINE_SFONDO_NOME_BN = "./resources/Hud/dialoghi/sfondo_nome_bn.png";
 const IMMAGINE_SFONDO_HINT = "./resources/Hud/dialoghi/sfondo_hint.png";
 const IMMAGINE_INDICATORE_SPAZIO = "./resources/Hud/dialoghi/indicatore_spazio.png";
 
@@ -47,7 +48,7 @@ const BOX_X = (LARGHEZZA_SCHERMO - BOX_LARGHEZZA_TOTALE) / 2;
 export const FONT = "Alasassy";
 const TESTO_DIMENSIONE = 26;
 export const TESTO_COLORE = "0x47233D";
-const TESTO_COLORE_BN = "0x333333";
+const TESTO_COLORE_BN = "0xFFFFFF";
 const TESTO_PADDING = 44;
 
 const NOME_ALTEZZA = 40;
@@ -144,6 +145,7 @@ let img_ritratti = {};
 let img_sfondo_testo;
 let img_sfondo_testo_bn;
 let img_sfondo_nome;
+let img_sfondo_nome_bn;
 let img_sfondo_hint;
 let img_indicatore_spazio;
 let img_tasti = {};
@@ -197,6 +199,7 @@ export function inizializza_HUD(scene) {
     img_sfondo_testo = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO);
     img_sfondo_testo_bn = PP.assets.image.load(scene, IMMAGINE_SFONDO_TESTO_BN);
     img_sfondo_nome = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME);
+    img_sfondo_nome_bn = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME_BN);
     img_sfondo_hint = PP.assets.image.load(scene, IMMAGINE_SFONDO_HINT);
     img_indicatore_spazio = PP.assets.image.load(scene, IMMAGINE_INDICATORE_SPAZIO);
 
@@ -266,16 +269,17 @@ function crea_box_dialogo(scene) {
     box.sfondo_testo = PP.assets.image.add(scene, img_sfondo_testo, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.sfondo_testo_bn = PP.assets.image.add(scene, img_sfondo_testo_bn, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.sfondo_nome = PP.assets.image.add(scene, img_sfondo_nome, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    box.sfondo_nome_bn = PP.assets.image.add(scene, img_sfondo_nome_bn, 0, 0, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.nome = PP.shapes.text_styled_add(scene, 0, 0, "", NOME_DIMENSIONE, FONT, "normal", NOME_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
     box.testo = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.testo_bn = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE_BN, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.indicatore = PP.assets.image.add(scene, img_indicatore_spazio, 0, 0, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
 
-    box.parti_fisse = [box.sfondo_nome, box.nome, box.indicatore];
-    box.parti_colori = [box.sfondo_testo, box.testo];
-    box.parti_bn = [box.sfondo_testo_bn, box.testo_bn];
+    box.parti_fisse = [box.nome, box.indicatore];
+    box.parti_colori = [box.sfondo_testo, box.sfondo_nome, box.testo];
+    box.parti_bn = [box.sfondo_testo_bn, box.sfondo_nome_bn, box.testo_bn];
     // ordine di disegno: prima gli sfondi, poi i testi, per ultimo l'indicatore
-    const ordine = [box.sfondo_testo, box.sfondo_testo_bn, box.sfondo_nome, box.nome, box.testo, box.testo_bn, box.indicatore];
+    const ordine = [box.sfondo_testo, box.sfondo_testo_bn, box.sfondo_nome, box.sfondo_nome_bn, box.nome, box.testo, box.testo_bn, box.indicatore];
     for (const parte of ordine) {
         aggiungi_a_HUD(parte);
     }
@@ -312,6 +316,9 @@ function posiziona_box_dialogo(lato, ritratto) {
     box.sfondo_nome.geometry.x = ritratto_x;
     box.sfondo_nome.geometry.y = y - NOME_ALTEZZA;
 
+    box.sfondo_nome_bn.geometry.x = ritratto_x;
+    box.sfondo_nome_bn.geometry.y = y - NOME_ALTEZZA;
+
     box.nome.geometry.x = ritratto_x + RITRATTO_LATO / 2;
     box.nome.geometry.y = y - NOME_ALTEZZA / 2;
 
@@ -329,7 +336,7 @@ export function mostra_dialogo(scene, lato, nome, contenuto, al_termine = null) 
     PP.debug.assert(box !== null, "Hud: chiamare visualizza_HUD(scene) in create prima di mostra_dialogo.");
     PP.debug.assert(box.ritratti[nome] !== undefined, "Hud: nessun ritratto per '" + nome + "', aggiungerlo a RITRATTI.");
 
-    dialogo = { al_termine: al_termine, appena_aperto: true };
+    dialogo = { al_termine: al_termine, appena_aperto: true, scadenza_ms: null };
 
     const ritratto = box.ritratti[nome];
     posiziona_box_dialogo(lato, ritratto);
@@ -348,6 +355,13 @@ export function mostra_dialogo(scene, lato, nome, contenuto, al_termine = null) 
     ritratto.visibility.hidden = false;
 }
 
+// si chiude da solo dopo durata_ms: SPAZIO non serve
+export function mostra_dialogo_a_tempo(scene, lato, nome, contenuto, durata_ms, al_termine) {
+    mostra_dialogo(scene, lato, nome, contenuto, al_termine);
+    dialogo.scadenza_ms = Date.now() + durata_ms;
+    box.indicatore.visibility.hidden = true;
+}
+
 export function dialogo_attivo() {
     return dialogo !== null;
 }
@@ -364,6 +378,11 @@ export function aggiorna_dialogo(scene) {
 
     if (dialogo.appena_aperto) {
         dialogo.appena_aperto = false;
+        return;
+    }
+
+    if (dialogo.scadenza_ms !== null) {
+        if (Date.now() >= dialogo.scadenza_ms) chiudi_dialogo(scene);
         return;
     }
 
@@ -636,8 +655,8 @@ export function crea_menu(scene) {
     aggiungi_a_HUD(logo);
 
     pulsanti_menu = [];
-    crea_pulsante_menu(scene, img_pulsante_gioca, img_pulsante_gioca_over, 0, avvia_gioco, entra_su_gioca, esci_da_gioca);
-    crea_pulsante_menu(scene, img_pulsante_storia, img_pulsante_storia_over, 1, avvia_storia, entra_su_storia, esci_da_storia);
+    crea_pulsante_menu(scene, img_pulsante_storia, img_pulsante_storia_over, 0, avvia_storia, entra_su_storia, esci_da_storia);
+    crea_pulsante_menu(scene, img_pulsante_gioca, img_pulsante_gioca_over, 1, avvia_gioco, entra_su_gioca, esci_da_gioca);
     crea_pulsante_menu(scene, img_pulsante_credits, img_pulsante_credits_over, 2, avvia_credits, entra_su_credits, esci_da_credits);
 }
 
@@ -667,19 +686,19 @@ function mostra_normale_menu(posizione) {
 }
 
 function entra_su_gioca(scene) {
-    mostra_over_menu(0);
-}
-
-function esci_da_gioca(scene) {
-    mostra_normale_menu(0);
-}
-
-function entra_su_storia(scene) {
     mostra_over_menu(1);
 }
 
-function esci_da_storia(scene) {
+function esci_da_gioca(scene) {
     mostra_normale_menu(1);
+}
+
+function entra_su_storia(scene) {
+    mostra_over_menu(0);
+}
+
+function esci_da_storia(scene) {
+    mostra_normale_menu(0);
 }
 
 function entra_su_credits(scene) {
