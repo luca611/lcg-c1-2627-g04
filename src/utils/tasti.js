@@ -13,7 +13,7 @@ export const TASTO_OCCHIALI = PP.key_codes.G;
 export const TASTO_SCELTA_PRIMA = PP.key_codes.Z;
 export const TASTO_SCELTA_SECONDA = PP.key_codes.X;
 //--Dialoghi--
-export const TASTO_CONTINUA = PP.key_codes.SPACE;
+export const TASTO_CONTINUA = PP.key_codes.RIGHT;
 //--Menu--
 export const TASTO_INDIETRO = PP.key_codes.ESC;
 //--Prova HUD (dimostrativi)--

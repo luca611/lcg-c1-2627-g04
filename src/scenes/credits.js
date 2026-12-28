@@ -46,7 +46,7 @@ function create(scene) {
     sfondo_bn = PP.assets.image.add(scene, img_sfondo_bn, 0, 0, 0, 0);
     sfondo_bn.visibility.hidden = true;
 
-    Hud.crea_pulsante_indietro(scene);
+    Hud.crea_pulsante_indietro(scene, Hud.SCALA_PICCOLA);
     programma_glitch(scene);
 }
 

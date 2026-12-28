@@ -22,7 +22,6 @@ const ATTRITO_TERRA = 2600;
 const ATTRITO_ARIA = 500;
 
 const FORZA_SALTO = 660;
-const TAGLIO_SALTO = 0.5;
 const VELOCITA_CADUTA_MAX = 900;
 const TOLLERANZA_ACCELERAZIONE_TERRENO = 900 / 60 * 0.9;
 
@@ -325,11 +324,7 @@ export function muovi(scene, player) {
 }
 
 function esegui_salto(scene, player) {
-    let forza = FORZA_SALTO;
-    if (!PP.interactive.kb.is_key_down(scene, TASTO_SALTO)) {
-        forza = FORZA_SALTO * TAGLIO_SALTO;
-    }
-    PP.physics.set_velocity_y(player, -forza);
+    PP.physics.set_velocity_y(player, -FORZA_SALTO);
     player.preparando_salto = false;
     player.saltando = true;
 }
@@ -350,13 +345,6 @@ export function salta(scene, player) {
         player.preparando_salto = true;
         player.fine_preparazione_salto_ms = Date.now() + durata_animazione_ms(ANIM_PREPARA_SALTO_FRAMES, ANIM_PREPARA_SALTO_FPS);
         PP.physics.set_acceleration_x(player, 0);
-    }
-
-    if (PP.interactive.kb.is_key_just_up(scene, TASTO_SALTO)) {
-        let vy = PP.physics.get_velocity_y(player);
-        if (vy < 0 && !player.lanciato_da_molla) {
-            PP.physics.set_velocity_y(player, vy * TAGLIO_SALTO);
-        }
     }
 }
 

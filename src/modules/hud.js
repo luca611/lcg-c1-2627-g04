@@ -8,7 +8,6 @@ const IMMAGINE_SFONDO_TESTO_BN = "./resources/Hud/dialoghi/sfondo_testo_bn.png";
 const IMMAGINE_SFONDO_NOME = "./resources/Hud/dialoghi/sfondo_nome.png";
 const IMMAGINE_SFONDO_NOME_BN = "./resources/Hud/dialoghi/sfondo_nome_bn.png";
 const IMMAGINE_SFONDO_HINT = "./resources/Hud/dialoghi/sfondo_hint.png";
-const IMMAGINE_INDICATORE_SPAZIO = "./resources/Hud/dialoghi/indicatore_spazio.png";
 
 const IMMAGINE_TASTO_A = "./resources/Hud/pulsanti/tasto_a.png";
 const IMMAGINE_TASTO_A_OK = "./resources/Hud/pulsanti/tasto_a_ok.png";
@@ -29,8 +28,8 @@ const IMMAGINE_PULSANTE_STORIA_OVER = "./resources/Hud/menu/pulsante_storia_over
 const IMMAGINE_PULSANTE_CREDITS = "./resources/Hud/menu/pulsante_credits.png";
 const IMMAGINE_PULSANTE_CREDITS_OVER = "./resources/Hud/menu/pulsante_crediti_over.png";
 const IMMAGINE_PULSANTE_INDIETRO = "./resources/Hud/menu/pulsante_indietro.png";
-const IMMAGINE_PULSANTE_PRECEDENTE = "./resources/Hud/menu/pulsante_pagina_precedente.png";
-const IMMAGINE_PULSANTE_SUCCESSIVA = "./resources/Hud/menu/pulsante_pagina_successiva.png";
+const IMMAGINE_PULSANTE_AVANTI = "./resources/Hud/menu/pulsante_avanti.png";
+const IMMAGINE_PULSANTE_AVANTI_COLORI = "./resources/Hud/menu/pulsante_avanti_colori.png";
 
 export const LARGHEZZA_SCHERMO = 1280;
 export const ALTEZZA_SCHERMO = 720;
@@ -55,7 +54,8 @@ const NOME_ALTEZZA = 40;
 const NOME_DIMENSIONE = 24;
 const NOME_COLORE = "0xFFFFFF";
 
-const INDICATORE_MARGINE = 34;
+const INDICATORE_MARGINE_DESTRO = 60;
+const INDICATORE_MARGINE_BASSO = 36;
 
 const HINT_LARGHEZZA = 520;
 const HINT_ALTEZZA = 140;
@@ -73,7 +73,7 @@ const DEFINIZIONE_TASTI = {
     A: { codice: TASTO_SINISTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_A, immagine_fatto: IMMAGINE_TASTO_A_OK, ripetuto: false },
     D: { codice: TASTO_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_D, immagine_fatto: IMMAGINE_TASTO_D_OK, ripetuto: false },
     SPAZIO: { codice: TASTO_SALTO, larghezza: TASTO_SPAZIO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_SPAZIO, immagine_fatto: IMMAGINE_TASTO_SPAZIO_OK, ripetuto: true },
-    DESTRA: { codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_FRECCIA_DESTRA, immagine_fatto: IMMAGINE_TASTO_FRECCIA_DESTRA_OK, ripetuto: false },
+    DESTRA: { codice: TASTO_FRECCIA_DESTRA, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_FRECCIA_DESTRA, immagine_fatto: IMMAGINE_TASTO_FRECCIA_DESTRA_OK, ripetuto: false, nuova_pressione: true },
     G: { codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_G, immagine_fatto: IMMAGINE_TASTO_G_OK, ripetuto: false }
 };
 
@@ -100,13 +100,19 @@ const MENU_PULSANTE_ALTEZZA = 80;
 const MENU_SPAZIO_PULSANTI = 30;
 
 const INDIETRO_MARGINE = 20;
+const INDIETRO_Y = 16;
 const INDIETRO_LATO = 50;
 const INDIETRO_TESTO = "Esc";
 const INDIETRO_TESTO_DIMENSIONE = 32;
 const INDIETRO_TESTO_COLORE = "0xFFFFFF";
 const INDIETRO_TESTO_SPAZIO = 20;
+export const SCALA_PICCOLA = 0.7;
 
-const NAVIGAZIONE_MARGINE = 20;
+const NAVIGAZIONE_MARGINE_X = INDIETRO_MARGINE + INDIETRO_LATO * SCALA_PICCOLA / 2;
+const NAVIGAZIONE_Y = ALTEZZA_SCHERMO - INDIETRO_Y;
+const NAVIGAZIONE_TESTO_DISTANZA = (INDIETRO_LATO / 2 + INDIETRO_TESTO_SPAZIO) * SCALA_PICCOLA;
+const NAVIGAZIONE_TESTO_DIMENSIONE = INDIETRO_TESTO_DIMENSIONE * SCALA_PICCOLA;
+
 
 const VARIABILE_CONSAPEVOLEZZA = "consapevolezza";
 const VARIABILE_VITE = "vite";
@@ -147,7 +153,6 @@ let img_sfondo_testo_bn;
 let img_sfondo_nome;
 let img_sfondo_nome_bn;
 let img_sfondo_hint;
-let img_indicatore_spazio;
 let img_tasti = {};
 let img_logo_menu;
 let img_pulsante_gioca;
@@ -158,9 +163,14 @@ let img_pulsante_credits;
 let img_pulsante_credits_over;
 let pulsanti_menu = [];
 let img_pulsante_indietro;
-let img_pulsante_precedente;
-let img_pulsante_successiva;
+let img_pulsante_avanti;
+let img_pulsante_avanti_colori;
 let pulsante_precedente;
+let pulsante_successiva;
+let pulsante_successiva_scuro;
+let testo_precedente;
+let testo_successiva;
+let testo_successiva_scuro;
 let layer_hud;
 let elementi_hud = [];
 
@@ -201,7 +211,8 @@ export function inizializza_HUD(scene) {
     img_sfondo_nome = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME);
     img_sfondo_nome_bn = PP.assets.image.load(scene, IMMAGINE_SFONDO_NOME_BN);
     img_sfondo_hint = PP.assets.image.load(scene, IMMAGINE_SFONDO_HINT);
-    img_indicatore_spazio = PP.assets.image.load(scene, IMMAGINE_INDICATORE_SPAZIO);
+    img_pulsante_avanti = PP.assets.image.load(scene, IMMAGINE_PULSANTE_AVANTI);
+    img_pulsante_avanti_colori = PP.assets.image.load(scene, IMMAGINE_PULSANTE_AVANTI_COLORI);
 
     img_tasti = {};
     for (const id in DEFINIZIONE_TASTI) {
@@ -273,13 +284,13 @@ function crea_box_dialogo(scene) {
     box.nome = PP.shapes.text_styled_add(scene, 0, 0, "", NOME_DIMENSIONE, FONT, "normal", NOME_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
     box.testo = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
     box.testo_bn = PP.shapes.text_styled_add(scene, 0, 0, "", TESTO_DIMENSIONE, FONT, "normal", TESTO_COLORE_BN, null, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
-    box.indicatore = PP.assets.image.add(scene, img_indicatore_spazio, 0, 0, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
+    box.indicatore = PP.assets.image.add(scene, img_pulsante_avanti_colori, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
+    box.indicatore_bn = PP.assets.image.add(scene, img_pulsante_avanti, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
 
-    box.parti_fisse = [box.nome, box.indicatore];
-    box.parti_colori = [box.sfondo_testo, box.sfondo_nome, box.testo];
-    box.parti_bn = [box.sfondo_testo_bn, box.sfondo_nome_bn, box.testo_bn];
-    // ordine di disegno: prima gli sfondi, poi i testi, per ultimo l'indicatore
-    const ordine = [box.sfondo_testo, box.sfondo_testo_bn, box.sfondo_nome, box.sfondo_nome_bn, box.nome, box.testo, box.testo_bn, box.indicatore];
+    box.parti_fisse = [box.nome];
+    box.parti_colori = [box.sfondo_testo, box.sfondo_nome, box.testo, box.indicatore];
+    box.parti_bn = [box.sfondo_testo_bn, box.sfondo_nome_bn, box.testo_bn, box.indicatore_bn];
+    const ordine = [box.sfondo_testo, box.sfondo_testo_bn, box.sfondo_nome, box.sfondo_nome_bn, box.nome, box.testo, box.testo_bn, box.indicatore, box.indicatore_bn];
     for (const parte of ordine) {
         aggiungi_a_HUD(parte);
     }
@@ -327,8 +338,10 @@ function posiziona_box_dialogo(lato, ritratto) {
     box.testo_bn.geometry.x = testo_x + TESTO_PADDING;
     box.testo_bn.geometry.y = y + TESTO_PADDING;
 
-    box.indicatore.geometry.x = testo_x + BOX_TESTO_LARGHEZZA - INDICATORE_MARGINE;
-    box.indicatore.geometry.y = y + BOX_ALTEZZA - INDICATORE_MARGINE;
+    box.indicatore.geometry.x = testo_x + BOX_TESTO_LARGHEZZA - INDICATORE_MARGINE_DESTRO;
+    box.indicatore.geometry.y = y + BOX_ALTEZZA - INDICATORE_MARGINE_BASSO;
+    box.indicatore_bn.geometry.x = box.indicatore.geometry.x;
+    box.indicatore_bn.geometry.y = box.indicatore.geometry.y;
 }
 
 // lato = 0 per sinistra, 1 per destra
@@ -355,11 +368,11 @@ export function mostra_dialogo(scene, lato, nome, contenuto, al_termine = null) 
     ritratto.visibility.hidden = false;
 }
 
-// si chiude da solo dopo durata_ms: SPAZIO non serve
 export function mostra_dialogo_a_tempo(scene, lato, nome, contenuto, durata_ms, al_termine) {
     mostra_dialogo(scene, lato, nome, contenuto, al_termine);
     dialogo.scadenza_ms = Date.now() + durata_ms;
     box.indicatore.visibility.hidden = true;
+    box.indicatore_bn.visibility.hidden = true;
 }
 
 export function dialogo_attivo() {
@@ -394,7 +407,7 @@ export function aggiorna_dialogo(scene) {
 function crea_tasto(scene, id) {
     const definizione = DEFINIZIONE_TASTI[id];
 
-    const tasto = { codice: definizione.codice, larghezza: definizione.larghezza, ripetuto: definizione.ripetuto, usato: false };
+    const tasto = { codice: definizione.codice, larghezza: definizione.larghezza, ripetuto: definizione.ripetuto, nuova_pressione: definizione.nuova_pressione, usato: false };
 
     tasto.cappuccio = PP.assets.image.add(scene, img_tasti[id].normale, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
     tasto.cappuccio_fatto = PP.assets.image.add(scene, img_tasti[id].fatto, 0, 0, PIVOT_CENTRO, PIVOT_CENTRO);
@@ -479,7 +492,11 @@ function aggiorna_hint(scene) {
 
     for (const tasto of hint.tasti_attivi) {
         const premuto = PP.interactive.kb.is_key_down(scene, tasto.codice);
-        if (premuto) tasto.usato = true;
+        if (tasto.nuova_pressione) {
+            if (PP.interactive.kb.is_key_just_down(scene, tasto.codice)) tasto.usato = true;
+        } else if (premuto) {
+            tasto.usato = true;
+        }
 
         let mostra_fatto = tasto.usato;
         if (tasto.ripetuto) mostra_fatto = premuto;
@@ -726,16 +743,17 @@ export function carica_pulsante_indietro(scene) {
     img_pulsante_indietro = PP.assets.image.load(scene, IMMAGINE_PULSANTE_INDIETRO);
 }
 
-export function crea_pulsante_indietro(scene) {
+export function crea_pulsante_indietro(scene, scala = 1) {
     crea_layer_HUD(scene);
 
-    const pulsante = PP.assets.image.add(scene, img_pulsante_indietro, INDIETRO_MARGINE, INDIETRO_MARGINE, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    const pulsante = PP.assets.image.add(scene, img_pulsante_indietro, INDIETRO_MARGINE, INDIETRO_Y, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
+    pulsante.geometry.scale_x = scala;
+    pulsante.geometry.scale_y = scala;
     aggiungi_a_HUD(pulsante);
     PP.interactive.mouse.add(pulsante, "pointerdown", torna_alla_home);
 
-    const testo_x = INDIETRO_MARGINE + INDIETRO_LATO + INDIETRO_TESTO_SPAZIO;
-    const testo_y = INDIETRO_MARGINE + INDIETRO_LATO / 2;
-    const testo = PP.shapes.text_styled_add(scene, testo_x, testo_y, INDIETRO_TESTO, INDIETRO_TESTO_DIMENSIONE, FONT, "normal", INDIETRO_TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
+    const testo_x = INDIETRO_MARGINE + (INDIETRO_LATO + INDIETRO_TESTO_SPAZIO) * scala;
+    const testo = PP.shapes.text_styled_add(scene, testo_x, INDIETRO_Y, INDIETRO_TESTO, INDIETRO_TESTO_DIMENSIONE * scala, FONT, "normal", INDIETRO_TESTO_COLORE, null, PIVOT_ALTO_SINISTRA, PIVOT_CENTRO);
     aggiungi_a_HUD(testo);
 }
 
@@ -745,24 +763,48 @@ export function torna_alla_home(scene) {
 
 
 export function carica_navigazione(scene) {
-    img_pulsante_precedente = PP.assets.image.load(scene, IMMAGINE_PULSANTE_PRECEDENTE);
-    img_pulsante_successiva = PP.assets.image.load(scene, IMMAGINE_PULSANTE_SUCCESSIVA);
+    img_pulsante_avanti = PP.assets.image.load(scene, IMMAGINE_PULSANTE_AVANTI);
+    img_pulsante_avanti_colori = PP.assets.image.load(scene, IMMAGINE_PULSANTE_AVANTI_COLORI);
 }
 
 export function crea_navigazione(scene, azione_precedente, azione_successiva) {
-    const x_sinistra = NAVIGAZIONE_MARGINE;
-    const x_destra = LARGHEZZA_SCHERMO - NAVIGAZIONE_MARGINE;
-    const y = ALTEZZA_SCHERMO - NAVIGAZIONE_MARGINE;
+    const x_destra = LARGHEZZA_SCHERMO - NAVIGAZIONE_MARGINE_X;
+    const x_testo_sinistra = NAVIGAZIONE_MARGINE_X + NAVIGAZIONE_TESTO_DISTANZA;
+    const x_testo_destra = x_destra - NAVIGAZIONE_TESTO_DISTANZA;
 
-    pulsante_precedente = PP.assets.image.add(scene, img_pulsante_precedente, x_sinistra, y, PIVOT_ALTO_SINISTRA, PIVOT_BASSO_DESTRA);
-    aggiungi_a_HUD(pulsante_precedente);
-    PP.interactive.mouse.add(pulsante_precedente, "pointerdown", azione_precedente);
+    pulsante_precedente = crea_freccia(scene, img_pulsante_indietro, NAVIGAZIONE_MARGINE_X, azione_precedente);
+    pulsante_successiva = crea_freccia(scene, img_pulsante_avanti, x_destra, azione_successiva);
+    pulsante_successiva_scuro = crea_freccia(scene, img_pulsante_avanti_colori, x_destra, azione_successiva);
 
-    const pulsante_successiva = PP.assets.image.add(scene, img_pulsante_successiva, x_destra, y, PIVOT_BASSO_DESTRA, PIVOT_BASSO_DESTRA);
-    aggiungi_a_HUD(pulsante_successiva);
-    PP.interactive.mouse.add(pulsante_successiva, "pointerdown", azione_successiva);
+    testo_precedente = crea_scritta(scene, "Indietro", x_testo_sinistra, PIVOT_ALTO_SINISTRA, INDIETRO_TESTO_COLORE, azione_precedente);
+    testo_successiva = crea_scritta(scene, "Avanti", x_testo_destra, PIVOT_BASSO_DESTRA, INDIETRO_TESTO_COLORE, azione_successiva);
+    testo_successiva_scuro = crea_scritta(scene, "Avanti", x_testo_destra, PIVOT_BASSO_DESTRA, TESTO_COLORE, azione_successiva);
+}
+
+function crea_freccia(scene, immagine, x, azione) {
+    const freccia = PP.assets.image.add(scene, immagine, x, NAVIGAZIONE_Y, PIVOT_CENTRO, PIVOT_CENTRO);
+    freccia.geometry.scale_x = SCALA_PICCOLA;
+    freccia.geometry.scale_y = SCALA_PICCOLA;
+    aggiungi_a_HUD(freccia);
+    PP.interactive.mouse.add(freccia, "pointerdown", azione);
+    return freccia;
+}
+
+function crea_scritta(scene, contenuto, x, pivot_x, colore, azione) {
+    const scritta = PP.shapes.text_styled_add(scene, x, NAVIGAZIONE_Y, contenuto, NAVIGAZIONE_TESTO_DIMENSIONE, FONT, "normal", colore, null, pivot_x, PIVOT_CENTRO);
+    aggiungi_a_HUD(scritta);
+    PP.interactive.mouse.add(scritta, "pointerdown", azione);
+    return scritta;
 }
 
 export function mostra_pulsante_precedente(visibile) {
     pulsante_precedente.visibility.hidden = !visibile;
+    testo_precedente.visibility.hidden = !visibile;
+}
+
+export function usa_freccia_avanti_scura(scura) {
+    pulsante_successiva.visibility.hidden = scura;
+    testo_successiva.visibility.hidden = scura;
+    pulsante_successiva_scuro.visibility.hidden = !scura;
+    testo_successiva_scuro.visibility.hidden = !scura;
 }
