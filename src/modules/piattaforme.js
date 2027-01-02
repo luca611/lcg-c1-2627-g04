@@ -18,6 +18,11 @@ const SCIVOLOSO_ACCELERAZIONE = 0.35;
 const APPICCICOSO_ATTRITO = 1;
 const APPICCICOSO_ACCELERAZIONE = 0.45;
 
+const MOLLA_FRAMES = [0, 1, 2, 3, 0];
+const MOLLA_FPS = 8;
+const MOLLA_ANIMAZIONE = "molla_scatto";
+const MOLLA_PROMEMORIA_MS = 20000;
+
 const LARGHEZZA_GIOCATORE = 70;
 const ALTEZZA_GIOCATORE = 340; 
 
@@ -32,6 +37,7 @@ const ALTEZZA_GIOCATORE = 340;
     salto       { x, y, forza } 
     mobile      { da, a, velocita }  (sempre orizzontale/piatta: l'angolo viene ignorato)
     immagine    percorso oppure  { percorso, offset_x, offset_y }
+                con frame_larghezza e frame_altezza e' uno spritesheet che si anima con la molla
 */
 export function crea_piattaforma(scena, opzioni) {
 
@@ -91,6 +97,7 @@ export function crea_piattaforma(scena, opzioni) {
         if (piattaforma.mobile) rendi_mobile(zona);
 
         zona.forza = salto.forza ? salto.forza : FORZA_MOLLA_DEFAULT; 
+        zona.immagine_animata = piattaforma.immagine && piattaforma.immagine.animata ? piattaforma.immagine.oggetto : null;
         piattaforma.molla = zona;
     }
 
@@ -107,7 +114,23 @@ export function crea_piattaforme(scena, dati_piattaforme) {
     for (let piattaforma of dati_piattaforme) {
         piattaforme.push(crea_piattaforma(scena, piattaforma));
     }
+    scena.molle = [];
+    for (let piattaforma of piattaforme) {
+        if (piattaforma.molla) scena.molle.push(piattaforma.molla);
+    }
+    PP.timers.add_timer(scena, MOLLA_PROMEMORIA_MS, anima_tutte_le_molle, true);
+
     return piattaforme;
+}
+
+function anima_molla(molla) {
+    if (molla.immagine_animata) PP.assets.sprite.animation_play(molla.immagine_animata, MOLLA_ANIMAZIONE);
+}
+
+function anima_tutte_le_molle(scena) {
+    for (let molla of scena.molle) {
+        anima_molla(molla);
+    }
 }
 
 // IMMAGINI DELLE PIATTAFORME
@@ -118,6 +141,8 @@ function leggi_dati_immagine(immagine) {
         percorso: immagine.percorso,
         offset_x: immagine.offset_x !== undefined ? immagine.offset_x : 0,
         offset_y: immagine.offset_y !== undefined ? immagine.offset_y : 0,
+        frame_larghezza: immagine.frame_larghezza,
+        frame_altezza: immagine.frame_altezza,
     };
 }
 
@@ -125,9 +150,13 @@ export function carica_immagini_piattaforme(scena, dati_piattaforme) {
     scena.immagini_piattaforme = {};
     for (let dati of dati_piattaforme) {
         if (!dati.immagine) continue;
-        let percorso = leggi_dati_immagine(dati.immagine).percorso;
-        if (!scena.immagini_piattaforme[percorso]) {
-            scena.immagini_piattaforme[percorso] = PP.assets.image.load(scena, percorso);
+        let immagine = leggi_dati_immagine(dati.immagine);
+        if (scena.immagini_piattaforme[immagine.percorso]) continue;
+
+        if (immagine.frame_larghezza) {
+            scena.immagini_piattaforme[immagine.percorso] = PP.assets.sprite.load_spritesheet(scena, immagine.percorso, immagine.frame_larghezza, immagine.frame_altezza);
+        } else {
+            scena.immagini_piattaforme[immagine.percorso] = PP.assets.image.load(scena, immagine.percorso);
         }
     }
 }
@@ -139,8 +168,15 @@ function crea_immagine(scena, piattaforma, immagine) {
         return null;
     }
 
-    let oggetto = PP.assets.image.add(scena, asset, piattaforma.x, piattaforma.y, 0.5, 0.5);
-    let risultato = { oggetto: oggetto, offset_x: dati.offset_x, offset_y: dati.offset_y };
+    let animata = dati.frame_larghezza !== undefined;
+    let oggetto;
+    if (animata) {
+        oggetto = PP.assets.sprite.add(scena, asset, piattaforma.x, piattaforma.y, 0.5, 0.5);
+        PP.assets.sprite.animation_add_list(oggetto, MOLLA_ANIMAZIONE, MOLLA_FRAMES, MOLLA_FPS, 0);
+    } else {
+        oggetto = PP.assets.image.add(scena, asset, piattaforma.x, piattaforma.y, 0.5, 0.5);
+    }
+    let risultato = { oggetto: oggetto, animata: animata, offset_x: dati.offset_x, offset_y: dati.offset_y };
 
     posiziona_immagine(piattaforma, risultato);
     return risultato;
@@ -213,6 +249,7 @@ function lancia_da_molla(scena, giocatore, zona) {
     if (PP.physics.get_velocity_y(giocatore) < 0) return;
     PP.physics.set_velocity_y(giocatore, -zona.forza);
     giocatore.lanciato_da_molla = true;
+    anima_molla(zona);
 }
 
 export function attiva_triggers_piattaforme(scena, giocatore, piattaforme) {

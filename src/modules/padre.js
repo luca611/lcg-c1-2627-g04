@@ -20,7 +20,7 @@ const CENTRO_X = PADRE_X + FRAME_LARGHEZZA / 2;
 
 const ZONA_LARGHEZZA = 200;
 
-const OBIETTIVO_DIALOGO = "latte";
+const OBIETTIVO_DIALOGO = "jolene";
 const VARIABILE_PARLATO = "padre_parlato";
 const DURATA_DOMANDA_MS = 3000;
 

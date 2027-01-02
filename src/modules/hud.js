@@ -77,13 +77,6 @@ const DEFINIZIONE_TASTI = {
     G: { codice: TASTO_OCCHIALI, larghezza: TASTO_LARGHEZZA, immagine_normale: IMMAGINE_TASTO_G, immagine_fatto: IMMAGINE_TASTO_G_OK, ripetuto: false }
 };
 
-const OBIETTIVO_MARGINE = 20;
-const OBIETTIVO_DIMENSIONE = 24;
-const OBIETTIVO_COLORE = "0x3B1F33";
-const OBIETTIVO_SFONDO = "0xF3E9DC";
-const OBIETTIVO_PREFISSO = " Obiettivo: ";
-const OBIETTIVO_SUFFISSO = " ";
-
 const SCENA_HOME = "schermata_home";
 const SCENA_GIOCO = "tutorial";
 const SCENA_STORIA = "storia";
@@ -133,6 +126,22 @@ const SPRITESHEET_CONSAPEVOLEZZA_ILLUMINATA = "./resources/Hud/stato/consapevole
 const SPRITESHEET_VITE = "./resources/Hud/stato/vite.png"; 
 const IMMAGINE_PAUSA = "./resources/Hud/stato/pausa.png";
 const IMMAGINE_COMANDI = "./resources/Hud/stato/comandi.png"; 
+
+const IMMAGINE_OBIETTIVO = "./resources/Hud/dialoghi/obiettivo_pezzi.png";
+const OBIETTIVO_PEZZO_LARGHEZZA = 27;
+const OBIETTIVO_ALTEZZA = 40;
+const OBIETTIVO_CENTRALI_MASSIMI = 24;
+const OBIETTIVO_DESTRA_X = LARGHEZZA_SCHERMO - STATO_MARGINE;
+const OBIETTIVO_Y = STATO_MARGINE + (CONSAPEVOLEZZA_LATO - VITA_LATO) / 2;
+const OBIETTIVO_TESTO_MARGINE = 12;
+const OBIETTIVO_OMBRA = 2;
+const OBIETTIVO_LARGHEZZA_CARATTERE = 7.6;
+const OBIETTIVO_DIMENSIONE = 24;
+const OBIETTIVO_COLORE = "0x3B1F33";
+const FRAME_OBIETTIVO_SINISTRA = 0;
+const FRAME_OBIETTIVO_CENTRO = 1;
+const FRAME_OBIETTIVO_DESTRA = 2;
+const ANIM_OBIETTIVO = "hud_obiettivo_";
 
 const FRAME_VITA_ATTIVA = 0;
 const FRAME_VITA_PERSA = 1;
@@ -184,6 +193,8 @@ let indicatori = null;
 let box = null;
 let dialogo = null;
 let hint = null;
+let spritesheet_obiettivo;
+let sfondo_obiettivo = null;
 let testo_obiettivo = null;
 
 export function rendi_fisso(oggetto) {
@@ -227,6 +238,7 @@ export function inizializza_HUD(scene) {
     spritesheet_vite = PP.assets.sprite.load_spritesheet(scene, SPRITESHEET_VITE, VITA_LATO, VITA_LATO);
     img_pausa = PP.assets.image.load(scene, IMMAGINE_PAUSA);
     img_comandi = PP.assets.image.load(scene, IMMAGINE_COMANDI);
+    spritesheet_obiettivo = PP.assets.sprite.load_spritesheet(scene, IMMAGINE_OBIETTIVO, OBIETTIVO_PEZZO_LARGHEZZA, OBIETTIVO_ALTEZZA);
 }
 
 export function crea_layer_HUD(scene) {
@@ -510,18 +522,56 @@ function aggiorna_hint(scene) {
 
 // ===================== OBIETTIVO =====================
 
+function crea_pezzo_obiettivo(scene, x, frame) {
+    const pezzo = PP.assets.sprite.add(scene, spritesheet_obiettivo, x, OBIETTIVO_Y, PIVOT_ALTO_SINISTRA, PIVOT_ALTO_SINISTRA);
+    aggiungi_animazione_frame(scene, pezzo, ANIM_OBIETTIVO + frame, frame);
+    PP.assets.sprite.animation_play(pezzo, ANIM_OBIETTIVO + frame);
+    aggiungi_a_HUD(pezzo);
+    pezzo.visibility.hidden = true;
+    return pezzo;
+}
+
 function crea_obiettivo(scene) {
-    testo_obiettivo = PP.shapes.text_styled_add(scene, LARGHEZZA_SCHERMO - OBIETTIVO_MARGINE, OBIETTIVO_MARGINE, "", OBIETTIVO_DIMENSIONE, FONT, "normal", OBIETTIVO_COLORE, OBIETTIVO_SFONDO, PIVOT_BASSO_DESTRA, PIVOT_ALTO_SINISTRA);
+    sfondo_obiettivo = { centrali: [] };
+    sfondo_obiettivo.sinistra = crea_pezzo_obiettivo(scene, 0, FRAME_OBIETTIVO_SINISTRA);
+    for (let i = 0; i < OBIETTIVO_CENTRALI_MASSIMI; i++) {
+        sfondo_obiettivo.centrali.push(crea_pezzo_obiettivo(scene, 0, FRAME_OBIETTIVO_CENTRO));
+    }
+    sfondo_obiettivo.destra = crea_pezzo_obiettivo(scene, OBIETTIVO_DESTRA_X - OBIETTIVO_PEZZO_LARGHEZZA, FRAME_OBIETTIVO_DESTRA);
+
+    testo_obiettivo = PP.shapes.text_styled_add(scene, 0, OBIETTIVO_Y + OBIETTIVO_ALTEZZA / 2 - OBIETTIVO_OMBRA, "", OBIETTIVO_DIMENSIONE, FONT, "normal", OBIETTIVO_COLORE, null, PIVOT_CENTRO, PIVOT_CENTRO);
     aggiungi_a_HUD(testo_obiettivo);
     testo_obiettivo.visibility.hidden = true;
 }
 
+/*In breve stima quanto può essere lungo il testo circa circa, in modo che so quanti pezzi centnrli prendere, poi
+li mette in fila, e mi calcolo il margine che ho avanzato siccome alcune lettere sono piu' condensed e così sembra bello centrato
+*/
 export function mostra_obiettivo(testo) {
-    PP.shapes.text_change(testo_obiettivo, OBIETTIVO_PREFISSO + testo + OBIETTIVO_SUFFISSO);
+    const larghezza_stimata = testo.length * OBIETTIVO_LARGHEZZA_CARATTERE + 2 * OBIETTIVO_TESTO_MARGINE;
+    const centrali = Math.min(Math.ceil(larghezza_stimata / OBIETTIVO_PEZZO_LARGHEZZA) - 2, OBIETTIVO_CENTRALI_MASSIMI);
+    const sinistra_x = OBIETTIVO_DESTRA_X - (centrali + 2) * OBIETTIVO_PEZZO_LARGHEZZA;
+
+    nascondi_obiettivo();
+    sfondo_obiettivo.sinistra.geometry.x = sinistra_x;
+    sfondo_obiettivo.sinistra.visibility.hidden = false;
+    for (let i = 0; i < centrali; i++) {
+        sfondo_obiettivo.centrali[i].geometry.x = sinistra_x + (i + 1) * OBIETTIVO_PEZZO_LARGHEZZA;
+        sfondo_obiettivo.centrali[i].visibility.hidden = false;
+    }
+    sfondo_obiettivo.destra.visibility.hidden = false;
+
+    testo_obiettivo.geometry.x = (sinistra_x + OBIETTIVO_DESTRA_X) / 2;
+    PP.shapes.text_change(testo_obiettivo, testo);
     testo_obiettivo.visibility.hidden = false;
 }
 
 export function nascondi_obiettivo() {
+    sfondo_obiettivo.sinistra.visibility.hidden = true;
+    sfondo_obiettivo.destra.visibility.hidden = true;
+    for (const pezzo of sfondo_obiettivo.centrali) {
+        pezzo.visibility.hidden = true;
+    }
     testo_obiettivo.visibility.hidden = true;
 }
 

@@ -28,14 +28,14 @@ export const PIATTAFORME = [
     { x: 10433, y: 1599, lunghezza: 320, angolo: -5,immagine:{percorso:"./resources/imgs/piattaforme/telecomando.png", offset_x:0, offset_y:-20}  },
     { x: 10913, y: 1815, lunghezza: 220,immagine:{percorso:"./resources/imgs/piattaforme/biberon.png", offset_x:-20, offset_y:10}},
     { x: 10490, y: 2033, lunghezza: 356,immagine:{percorso:"./resources/imgs/piattaforme/frigorifero.png", offset_x:-20, offset_y:300} },
-    { x: 9992, y: 2798, lunghezza: 450, angolo: 8, salto: { x: 10091, y: 2781, forza:1250 },immagine:{percorso:"./resources/imgs/piattaforme/divano.png", offset_x:0, offset_y:-30} },
+    { x: 9992, y: 2798, lunghezza: 450, angolo: 8, salto: { x: 10091, y: 2781, forza:1250 },immagine:{percorso:"./resources/imgs/piattaforme/Divano_pritesheet.png", frame_larghezza:602, frame_altezza:393, offset_x:0, offset_y:-30} },
     { x: 9722, y: 2778, lunghezza: 60},
     { x: 10240, y: 2708, lunghezza: 60},
     { x: 9516, y: 2946, lunghezza: 236, angolo: -19,immagine:{percorso:"./resources/imgs/piattaforme/scatola_1.png", offset_x:0, offset_y:40} },
-    { x: 11307, y: 3321, lunghezza: 270, salto: { x: 11306, y: 3321, forza:1750 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona.png", offset_y:-40 }},
+    { x: 11307, y: 3321, lunghezza: 270, salto: { x: 11306, y: 3321, forza:1750 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona_spritesheet.png", frame_larghezza:359, frame_altezza:356, offset_y:-40 }},
     { x: 10815, y: 3468, lunghezza: 210, immagine:{percorso:"./resources/imgs/piattaforme/sedia_1.png", offset_x:-5, offset_y:-20}},
     { x: 10465, y: 3468, lunghezza: 363, mobile:{ da:{x: 10465, y: 3468}, a:{x: 9500, y: 3972}, velocita:150},immagine:{percorso:"./resources/imgs/piattaforme/mensola.png", offset_y:30} },
-    { x: 9138, y: 3972, lunghezza: 263, salto: { x: 9135, y: 3972, forza:1220 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona.png", offset_y:-40 } },
+    { x: 9138, y: 3972, lunghezza: 263, salto: { x: 9135, y: 3972, forza:1220 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona_spritesheet.png", frame_larghezza:359, frame_altezza:356, offset_y:-40 } },
     { x: 8759, y: 3275, lunghezza: 383, angolo: -6.4,immagine:{percorso:"./resources/imgs/piattaforme/baule.png",offset_x:10, offset_y:100 } },
 
     { x: 8757, y: 2861, lunghezza: 983, immagine:{percorso:"./resources/imgs/piattaforme/porta_goody.png", offset_x:-10, offset_y:-190} },
@@ -55,7 +55,7 @@ export const PIATTAFORME = [
     { x: 5777, y: 3468, lunghezza: 290 },
     { x: 5618, y: 3738, lunghezza: 611 },
 
-    { x: 4193, y: 2910, lunghezza: 255, salto: { x: 4196, y: 2910 } , immagine:{percorso:"./resources/imgs/piattaforme/poltrona.png", offset_y:-40 }},
+    { x: 4193, y: 2910, lunghezza: 255, salto: { x: 4196, y: 2910 } , immagine:{percorso:"./resources/imgs/piattaforme/poltrona_spritesheet.png", frame_larghezza:359, frame_altezza:356, offset_y:-40 }},
     { x: 3872, y: 2915, lunghezza: 66 },
     { x: 3689, y: 2850, lunghezza: 66 },
     { x: 3533, y: 2928, lunghezza: 66 },
@@ -63,6 +63,6 @@ export const PIATTAFORME = [
     { x: 1950, y: 2615, lunghezza: 293, angolo: 8,immagine:{percorso:"./resources/imgs/piattaforme/como.png",offset_x:-15, offset_y:70}},
     { x: 1486, y: 2891, lunghezza: 495, angolo: 11,immagine:{percorso:"./resources/imgs/piattaforme/letto1.png",offset_x:10, offset_y:15 }},
     { x: 1696, y: 2790, lunghezza: 60},
-    { x: 1440, y: 2403, lunghezza: 261, salto: { x: 1440, y: 2403 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona.png", offset_y:-40 }},
+    { x: 1440, y: 2403, lunghezza: 261, salto: { x: 1440, y: 2403 }, immagine:{percorso:"./resources/imgs/piattaforme/poltrona_spritesheet.png", frame_larghezza:359, frame_altezza:356, offset_y:-40 }},
     { x: 699, y: 2876, lunghezza: 980, immagine:{percorso:"./resources/imgs/piattaforme/porta_genitori.png", offset_y:-190}}
 ];

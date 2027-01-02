@@ -6,6 +6,7 @@ import * as Hud from "../modules/hud.js";
 import * as Obiettivi from "../modules/obiettivi.js";
 import * as Parallasse from "../modules/parallasse.js";
 import * as Padre from "../modules/padre.js";
+import * as Figlia from "../modules/figlia.js";
 
 const ALTEZZA_SCHERMO = 720;
 
@@ -117,6 +118,7 @@ function preload(scene) {
     Hud.inizializza_HUD(scene);
     Obiettivi.carica(scene, NOME);
     Padre.carica(scene);
+    Figlia.carica(scene);
     assets.sfondo = PP.assets.image.load(scene, SFONDO);
     assets.paesaggio = PP.assets.image.load(scene, PAESAGGIO);
     assets.primo_piano = PP.assets.image.load(scene, PRIMO_PIANO);
@@ -132,6 +134,7 @@ function create(scene) {
     crea_paesaggio(scene);
     Obiettivi.crea(scene, NOME);
     Padre.crea(scene);
+    Figlia.crea(scene);
     const pavimento = crea_pavimento(scene);
     const bordi = crea_bordi(scene);
     const porte = crea_porte(scene);

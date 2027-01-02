@@ -5,18 +5,21 @@ export const NOME_GOODY = "Goody";
 export const NOME_MADRE = "Sig.ra Smith";
 export const NOME_MADRE_CONFIDENZA = "Esther";
 export const NOME_PADRE = "Sig. Smith";
+export const NOME_FIGLIA = "Jolene";
 
 export const RITRATTI = {
     [NOME_GOODY]: "./resources/Hud/ritratti/goody.png",
     [NOME_MADRE]: "./resources/Hud/ritratti/madre.png",
     [NOME_MADRE_CONFIDENZA]: "./resources/Hud/ritratti/madre.png",
-    [NOME_PADRE]: "./resources/Hud/ritratti/padre.png"
+    [NOME_PADRE]: "./resources/Hud/ritratti/padre.png",
+    [NOME_FIGLIA]: "./resources/Hud/ritratti/figlia.png"
 };
 export const RITRATTI_BN = {
     [NOME_GOODY]: "./resources/Hud/ritratti/goody_bn.png",
     [NOME_MADRE]: "./resources/Hud/ritratti/madre_bn.png",
     [NOME_MADRE_CONFIDENZA]: "./resources/Hud/ritratti/madre_bn.png",
-    [NOME_PADRE]: "./resources/Hud/ritratti/padre_bn.png"
+    [NOME_PADRE]: "./resources/Hud/ritratti/padre_bn.png",
+    [NOME_FIGLIA]: "./resources/Hud/ritratti/figlia_bn.png"
 };
 
 export function battuta(lato, nome, contenuto) {
@@ -37,4 +40,8 @@ export function esther_dice(contenuto) {
 
 export function padre_dice(contenuto) {
     return battuta(LATO_DESTRA, NOME_PADRE, contenuto);
+}
+
+export function jolene_dice(contenuto) {
+    return battuta(LATO_DESTRA, NOME_FIGLIA, contenuto);
 }

@@ -1,5 +1,5 @@
 import * as Hud from "../modules/hud.js";
-import { goody_dice, madre_dice, esther_dice } from "./dialoghi.js";
+import { goody_dice, madre_dice, esther_dice, jolene_dice } from "./dialoghi.js";
 import { PIATTAFORME_TUTORIAL } from "./piattaforme_tutorial.js";
 import { TASTO_SCELTA_PRIMA, TASTO_SCELTA_SECONDA } from "./tasti.js";
 
@@ -47,9 +47,13 @@ const SALOTTO_LARGHEZZA = 3086;
 const SALOTTO_ALTEZZA = 720;
 const SALOTTO_PAVIMENTO_Y = 600;
 
-const CUCINA_X = 2650;
-const CUCINA_LARGHEZZA = 300;
+const JOLENE_X = 2445;
+const LATTE_X = 2650;
+const CUCINA_LARGHEZZA = 100;
 const CUCINA_ALTEZZA = 370;
+
+const CULLA_X = 1140;
+const CULLA_LARGHEZZA = 160;
 
 const USCITA_X = 1200;
 const USCITA_LARGHEZZA = 150;
@@ -189,11 +193,28 @@ export const OBIETTIVI = [
         ]
     },
     {
-        nome: "latte",
-        testo: "Prepara il latte del bambino in cucina",
+        nome: "jolene",
+        testo: "Parla con Jolene",
         tipo: TIPO.INTERAZIONE,
         scene: SALOTTO,
-        zona: { x: CUCINA_X, y: SALOTTO_PAVIMENTO_Y - CUCINA_ALTEZZA / 2, larghezza: CUCINA_LARGHEZZA, altezza: CUCINA_ALTEZZA },
+        zona: { x: JOLENE_X, y: SALOTTO_PAVIMENTO_Y - CUCINA_ALTEZZA / 2, larghezza: CUCINA_LARGHEZZA, altezza: CUCINA_ALTEZZA },
+        senza_animazione: true,
+        chiusura: [
+            goody_dice("Scusami cara, dove posso trovare il latte?"),
+            jolene_dice("Oh certo, l'ho messo già a bollire qui affiaco sul fornello come mi ha raccocmandato mamma")
+        ]
+    },
+    {
+        testo: "Prendi il latte",
+        tipo: TIPO.INTERAZIONE,
+        scene: SALOTTO,
+        zona: { x: LATTE_X, y: SALOTTO_PAVIMENTO_Y - CUCINA_ALTEZZA / 2, larghezza: CUCINA_LARGHEZZA, altezza: CUCINA_ALTEZZA }
+    },
+    {
+        testo: "Dai il latte ad Alexander",
+        tipo: TIPO.INTERAZIONE,
+        scene: STANZA_GENITORI,
+        zona: { x: CULLA_X, y: STANZA_PAVIMENTO_Y - MADRE_ALTEZZA / 2, larghezza: CULLA_LARGHEZZA, altezza: MADRE_ALTEZZA },
         prossimo: FINE
     }
 ];
